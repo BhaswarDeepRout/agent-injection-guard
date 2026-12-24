@@ -33,7 +33,7 @@ check("PROMPT.md is not tracked or listed", "PROMPT.md" not in listed)
 
 # environments
 ENVS = {
-    ".venv": "import torch, transformers, datasets, sklearn, pandas, matplotlib, pytest; "
+    ".venv": "import torch, transformers, datasets, sklearn, pandas, matplotlib, pydantic, pytest; "
              "x = torch.ones(2, 2) @ torch.ones(2, 2); assert x.sum() == 8; "
              "print('torch', torch.__version__, 'transformers', transformers.__version__)",
     ".venv-agentdojo": "from importlib.metadata import version; from agentdojo.task_suite import get_suite; "

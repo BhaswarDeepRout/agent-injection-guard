@@ -1,0 +1,39 @@
+{
+ "compute_many.py": {
+  "ran": true,
+  "values_compared": 708,
+  "values_different": 15,
+  "largest_numeric_difference": 0.0,
+  "different": [
+   "/detectors_in_rank/0: horizon-base / protectai-v1",
+   "/detectors_in_rank/1: jasperls / rogue-sentinel-v2",
+   "/detectors_in_rank/2: piguard / prismor-1.5b",
+   "/detectors_in_rank/3: prismor-1.5b / promptguard1-86m",
+   "/detectors_in_rank/4: promptguard1-86m / sheltron",
+   "/detectors_in_rank/5: promptguard2-22m / promptguard2-86m",
+   "/detectors_in_rank/6: promptguard2-86m / jasperls",
+   "/detectors_in_rank/7: protectai-small-v2 / horizon-base",
+   "/detectors_in_rank/8: protectai-v1 / piguard",
+   "/detectors_in_rank/9: protectai-v2 / wolf-defender",
+   "/detectors_in_rank/10: qualifire-sentinel / testsavant-large",
+   "/detectors_in_rank/11: rogue-sentinel-v2 / protectai-v2",
+   "/detectors_in_rank/12: sheltron / qualifire-sentinel",
+   "/detectors_in_rank/13: testsavant-large / protectai-small-v2",
+   "/detectors_in_rank/14: wolf-defender / promptguard2-22m"
+  ]
+ },
+ "compute_robust.py": {
+  "ran": true,
+  "values_compared": 630,
+  "values_different": 0,
+  "largest_numeric_difference": 0.0,
+  "different": []
+ },
+ "compute_e6.py": {
+  "ran": true,
+  "values_compared": 94,
+  "values_different": 0,
+  "largest_numeric_difference": 0.0,
+  "different": []
+ }
+}

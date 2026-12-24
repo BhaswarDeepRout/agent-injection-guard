@@ -22,6 +22,9 @@ models/
 *.onnx
 *.gguf
 
+# local drafts
+drafts/
+
 # secrets
 .env
 .env.*

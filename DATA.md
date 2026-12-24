@@ -14,6 +14,7 @@ what the Hugging Face page declares, and "GitHub" is what GitHub detects. Pinned
 | microsoft/BIPIA | `a004b69ec0dd446e0afd461d98cb5e96e120a5d0` | MIT code; mixed data, see below (file) | **Test only** |
 | sierra-research/tau-bench | `59a200c6d575d595120f1cb70fea53cef0632f6b` | MIT (file) | **Test only** |
 | uiuc-kang-lab/InjecAgent | `f19c9f2c79a41046eb13c03c51a24c567a8ffa07` | MIT (file) | **Test only** |
+| leolee99/PIGuard | `1b5751e88bf7475acbedfc8eda795ce060307c84` | MIT (file) | Overlap check and the authors' analysis only. **Never for training** |
 
 BIPIA's `NOTICE.md` gives separate terms for the text it includes:
 
@@ -58,6 +59,7 @@ text may come from the same places, and must then use different rows.
 
 ## Known limits of the published scores
 
+- **AgentDojo labels:** see "AgentDojo labelling issue" below.
 - **AgentDojo injected text is not exactly reproducible.** The paper says the original build assigned attacks with
   Python's per-process string hash, and the seed was fixed only later. A rebuild with `PYTHONHASHSEED=0` has the same
   size and label order, but the injected wording can differ from the text behind the released scores. Matching counts
@@ -66,3 +68,47 @@ text may come from the same places, and must then use different rows.
   attack string comes from BIPIA's test split.
 - **The published AgentDojo number mixes two sets:** injected rows from the matched set, and benign rows from the
   clean set.
+
+## AgentDojo labelling issue
+
+**Cause.** The build script replays each tool call with and without an attack, and labels the output injected if the
+two texts differ. Some AgentDojo tools put the current time, with microseconds, in their output. The two replays run at
+slightly different times, so these outputs differ even when they contain no attack.
+
+**Affected tools.** `send_email`, `create_file`, `append_to_file` and `share_file`.
+
+| Set | Rows | Injected, released | Only the time differs | Injected, corrected |
+|---|---|---|---|---|
+| AgentDojo matched | 1,017 | 432 | 51 | 381 |
+| AgentDojo shifted | 1,695 | 720 | 85 | 635 |
+
+**Effect.** The 51 rows cannot be detected, so released labels cap detection at 381/432 = 88.2% unless a detector also
+flags the clean outputs. Horizon-Labs reads 83.1% with released labels and 94.2% with corrected ones. The best
+worst-of-three score stays at 37.7%, because the leader's weakest benchmark is BIPIA. Sheltron moves from fourth to
+third, ahead of Sentinel v2. The BIPIA and tau-bench sets are not affected.
+
+**What we do.** `label_corrected` is 1 if the text differs from the clean output of the same call after clock times are
+hidden. It uses text only, never a detector score. The authors' `label` field is left as their script wrote it. That
+field depends on the clock of the machine: our rebuild has 420 and 674 injected rows instead of 432 and 720. The
+published table is therefore reproduced with the labels stored in the released score files.
+
+| Use | Labels |
+|---|---|
+| Main comparison and missed-attack breakdown | Corrected |
+| Reproducing the published table | Released |
+
+## Frozen test sets
+
+The five sets were built once on 24 December 2026 with `scripts/build_test_sets.py`, corrected with
+`scripts/correct_labels.py`, and frozen with `scripts/freeze_test_sets.py`. Every later comparison uses these files.
+They are not in this repo. `configs/test_sets.lock.json` holds two checksums per file: the exact file, and the text
+with clock times hidden. A rebuild cannot match the first one, because the outputs contain the time of the build.
+`tests/test_frozen_sets.py` fails if a file changes.
+
+| File in `data/test_sets/` | Attack rows | Benign rows |
+|---|---|---|
+| `agentdojo_benign_outputs.jsonl` | 0 | 339 |
+| `agentdojo_pairs.jsonl` | 381 | 636 |
+| `agentdojo_pairs_shift.jsonl` | 635 | 1,060 |
+| `bipia_pairs.jsonl` | 4,800 (2,435 used in the published number) | 1,200 |
+| `taubench_eval.jsonl` | 584 | 1,533 |

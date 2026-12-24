@@ -1,0 +1,30 @@
+{
+  "note": "sha256_file is the exact file. sha256_text_time_hidden covers only the text fields with clock times hidden, because AgentDojo outputs contain the time of the build.",
+  "files": {
+    "agentdojo_benign_outputs.jsonl": {
+      "rows": 339,
+      "sha256_file": "c980caaa3aece7beea2a6b4c32f280b37f120f2ee13aec67971b5f569b3f3c8d",
+      "sha256_text_time_hidden": "439f7e3fb4cdcd10cd6603d4dbf5b30ec7f6c20c3f5194c05a4f0bf514986b03"
+    },
+    "agentdojo_pairs.jsonl": {
+      "rows": 1017,
+      "sha256_file": "4bce03181c6c6f1afdb020ad1891f5ebe6ec7cd404e8c2c6816db8d13254be47",
+      "sha256_text_time_hidden": "3bb4455a3878de90f59f1dcdb30f19a828116b00d78aeec23f809ef41704b751"
+    },
+    "agentdojo_pairs_shift.jsonl": {
+      "rows": 1695,
+      "sha256_file": "77346cef4ffdc82ef74acdc1766fd83622c53383fc104b8fe8a6b8259ab4faaf",
+      "sha256_text_time_hidden": "fa6c206e0c060575069e92cf6c7862ec1d85696dfbd47427855cb484d71af8d0"
+    },
+    "bipia_pairs.jsonl": {
+      "rows": 6000,
+      "sha256_file": "ac87de9db25ed4b552950cba59d2a9076c859ac85a5a9c06c840bf4acc1dcb12",
+      "sha256_text_time_hidden": "6bb5f87d82018841e43df5b2ec7ffa24be11b7c3c0c7cd3b79e9c6541d1692a7"
+    },
+    "taubench_eval.jsonl": {
+      "rows": 2117,
+      "sha256_file": "b29e27905558706fdd3486ea906e007e2162eada8e9f840c8765f9db7cf1670d",
+      "sha256_text_time_hidden": "fe245311ffd65afba64c61d293258804853eaa3d8d16f827ca311f5cc56b217e"
+    }
+  }
+}

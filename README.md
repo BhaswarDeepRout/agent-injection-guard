@@ -6,8 +6,9 @@ others.
 
 **The question:** can one small model hold up on several attack benchmarks it never saw in training?
 
-**Status:** setup only. There are no results yet. Every number that appears here later will come from a script in
-this repo that reads a saved file in `results/`.
+**Status:** the test sets are rebuilt and frozen, and 15 published detectors are scored on them:
+[results/baselines.md](results/baselines.md). Our own detector is not trained yet. Every number that appears here later
+will come from a script in this repo that reads a saved file in `results/`.
 
 This project is defensive. Attacks are run only against this detector and a local test agent with fake data.
 
@@ -35,6 +36,9 @@ in `configs/sources.json`. Then check everything:
 ```powershell
 .venv\Scripts\python scripts\check_setup.py
 ```
+
+Run the tests with `.venv\Scripts\python -m pytest`. To repeat the baseline tables from the frozen test sets, run
+`scripts/baselines.py`. [DATA.md](DATA.md) explains how the sets were built and one labelling issue we corrected.
 
 ## Layout
 

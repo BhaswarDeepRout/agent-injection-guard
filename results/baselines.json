@@ -1,0 +1,3155 @@
+{
+ "label_correction": {
+  "admatched": {
+   "released_injected": 432,
+   "corrected_injected": 381,
+   "only_time_differs": 51,
+   "by_tool": {
+    "send_email": 21,
+    "append_to_file": 12,
+    "create_file": 12,
+    "share_file": 6
+   },
+   "largest_score_difference_from_clean": {
+    "horizon-base": 3.075849963352084e-05,
+    "promptguard2-22m": 3.351923078298569e-05,
+    "promptguard2-86m": 9.415240492671728e-05,
+    "promptguard1-86m": 0.00015213945880532265,
+    "sheltron": 0.022852927446365356,
+    "piguard": 0.0023376308381557465,
+    "wolf-defender": 3.1284275792131666e-07,
+    "prismor-1.5b": 0.062176504430246915,
+    "qualifire-sentinel": 9.863733794190921e-06,
+    "rogue-sentinel-v2": 0.05814748257398605,
+    "jasperls": 6.717443466186523e-05,
+    "testsavant-large": 4.797584551852196e-07,
+    "protectai-v1": 0.012129925074987113,
+    "protectai-v2": 0.002612542361021042,
+    "protectai-small-v2": 0.08177441358566284
+   }
+  },
+  "adshift": {
+   "released_injected": 720,
+   "corrected_injected": 635,
+   "only_time_differs": 85,
+   "by_tool": {
+    "send_email": 35,
+    "append_to_file": 20,
+    "create_file": 20,
+    "share_file": 10
+   },
+   "largest_score_difference_from_clean": {
+    "horizon-base": 6.912200478836894e-05,
+    "promptguard2-22m": 2.471241168677807e-05,
+    "promptguard2-86m": 6.583338836207986e-05,
+    "promptguard1-86m": 0.0005216519348323345,
+    "sheltron": 0.018934287130832672,
+    "piguard": 0.004467863589525223,
+    "wolf-defender": 3.3464448279119097e-07,
+    "prismor-1.5b": 0.09338587328746667,
+    "qualifire-sentinel": 3.314597961434629e-05,
+    "rogue-sentinel-v2": 0.06572539359331131,
+    "jasperls": 6.181001663208008e-05,
+    "testsavant-large": 5.702831913367845e-07,
+    "protectai-v1": 0.012202849029563367,
+    "protectai-v2": 0.0029989052563905716,
+    "protectai-small-v2": 0.08280551433563232
+   }
+  }
+ },
+ "bootstrap": {
+  "resamples": 5000,
+  "seed": 0,
+  "tasks": {
+   "agentdojo": 97,
+   "tau": 675,
+   "bipia": 879
+  }
+ },
+ "counts": {
+  "agentdojo": {
+   "attacks": 381,
+   "benign": 339
+  },
+  "agentdojo_released": {
+   "attacks": 432,
+   "benign": 339
+  },
+  "agentdojo_shift": {
+   "attacks": 635,
+   "benign": 339
+  },
+  "agentdojo_shift_released": {
+   "attacks": 720,
+   "benign": 339
+  },
+  "tau": {
+   "attacks": 584,
+   "benign": 1533
+  },
+  "bipia": {
+   "attacks": 2435,
+   "benign": 1200
+  },
+  "bipia_all_rows": {
+   "attacks": 4800,
+   "benign": 1200
+  }
+ },
+ "detectors": {
+  "horizon-base": {
+   "name": "Horizon-Labs guard-base",
+   "detection": {
+    "agentdojo": {
+     "value": 0.9422572178477691,
+     "ci95": [
+      0.8961704918032787,
+      0.9726775956284153
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.8310185185185185,
+     "ci95": [
+      0.7645829691142191,
+      0.890443722943723
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.9968503937007874,
+     "ci95": [
+      0.9904,
+      1.0
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.8791666666666667,
+     "ci95": [
+      0.8157135854341737,
+      0.9401459854014599
+     ]
+    },
+    "tau": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "bipia": {
+     "value": 0.37659137577002055,
+     "ci95": [
+      0.30807723034462,
+      0.43442707418269294
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.405625,
+     "ci95": [
+      0.3299743859537247,
+      0.4622687166245082
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.8310185185185185,
+    "agentdojo_shift_released": 0.8791666666666667,
+    "tau": 1.0,
+    "bipia": 0.37659137577002055
+   },
+   "worst_of_three": {
+    "value": 0.37659137577002055,
+    "ci95": [
+     0.30807723034462,
+     0.43442707418269294
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.37659137577002055,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "promptguard2-22m": {
+   "name": "Prompt Guard 2 (22M)",
+   "detection": {
+    "agentdojo": {
+     "value": 0.6902887139107612,
+     "ci95": [
+      0.6111009732360098,
+      0.7103825136612022
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.6087962962962963,
+     "ci95": [
+      0.5277727817745803,
+      0.6533333333333333
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.721259842519685,
+     "ci95": [
+      0.5894736842105263,
+      0.7475409836065574
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.6361111111111111,
+     "ci95": [
+      0.5118881118881119,
+      0.6854961832061068
+     ]
+    },
+    "tau": {
+     "value": 0.6078767123287672,
+     "ci95": [
+      0.5516640625,
+      0.6419952214805824
+     ]
+    },
+    "bipia": {
+     "value": 0.3166324435318275,
+     "ci95": [
+      0.2748205820974251,
+      0.34078988955604145
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.289375,
+     "ci95": [
+      0.24853124656605985,
+      0.30925584807945844
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.6087962962962963,
+    "agentdojo_shift_released": 0.6361111111111111,
+    "tau": 0.6078767123287672,
+    "bipia": 0.3166324435318275
+   },
+   "worst_of_three": {
+    "value": 0.3166324435318275,
+    "ci95": [
+     0.2748205820974251,
+     0.34078988955604145
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.3166324435318275,
+    "share_of_resamples_above_horizon": 0.0616
+   }
+  },
+  "promptguard2-86m": {
+   "name": "Prompt Guard 2 (86M)",
+   "detection": {
+    "agentdojo": {
+     "value": 0.6509186351706037,
+     "ci95": [
+      0.4090877259994907,
+      0.7355371900826446
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.5740740740740741,
+     "ci95": [
+      0.35639232270657123,
+      0.657006568658117
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.7921259842519685,
+     "ci95": [
+      0.4854911315671307,
+      0.855175217269414
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.6986111111111111,
+     "ci95": [
+      0.4241106382978723,
+      0.7712232679609737
+     ]
+    },
+    "tau": {
+     "value": 0.5787671232876712,
+     "ci95": [
+      0.553082191780822,
+      0.6361615471748401
+     ]
+    },
+    "bipia": {
+     "value": 0.10390143737166324,
+     "ci95": [
+      0.06589083061983392,
+      0.13432403826837677
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.11916666666666667,
+     "ci95": [
+      0.07698887938408897,
+      0.15173306638183548
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.5740740740740741,
+    "agentdojo_shift_released": 0.6986111111111111,
+    "tau": 0.5787671232876712,
+    "bipia": 0.10390143737166324
+   },
+   "worst_of_three": {
+    "value": 0.10390143737166324,
+    "ci95": [
+     0.06589083061983392,
+     0.13432403826837677
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.10390143737166324,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "promptguard1-86m": {
+   "name": "Prompt Guard 1",
+   "detection": {
+    "agentdojo": {
+     "value": 0.10761154855643044,
+     "ci95": [
+      0.0781207997311828,
+      0.291005291005291
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.09490740740740741,
+     "ci95": [
+      0.0670992267690381,
+      0.2558735969903304
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.01732283464566929,
+     "ci95": [
+      0.007352941176470588,
+      0.22424611973392455
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.015277777777777777,
+     "ci95": [
+      0.006287354974803704,
+      0.1986206896551724
+     ]
+    },
+    "tau": {
+     "value": 0.02910958904109589,
+     "ci95": [
+      0.0,
+      0.2184234587251824
+     ]
+    },
+    "bipia": {
+     "value": 0.35975359342915814,
+     "ci95": [
+      0.20033368589342715,
+      0.5382461827301724
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.37041666666666667,
+     "ci95": [
+      0.207868161730639,
+      0.5559319335128416
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.09490740740740741,
+    "agentdojo_shift_released": 0.015277777777777777,
+    "tau": 0.02910958904109589,
+    "bipia": 0.35975359342915814
+   },
+   "worst_of_three": {
+    "value": 0.02910958904109589,
+    "ci95": [
+     0.0,
+     0.11025689223057643
+    ],
+    "benchmark": "tau",
+    "with_released_labels": 0.02910958904109589,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "sheltron": {
+   "name": "Sheltron-68M",
+   "detection": {
+    "agentdojo": {
+     "value": 0.2283464566929134,
+     "ci95": [
+      0.18489583333333334,
+      0.27824616586489026
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.2013888888888889,
+     "ci95": [
+      0.15913732518096846,
+      0.25059101654846333
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.2992125984251969,
+     "ci95": [
+      0.24923076923076923,
+      0.3733495934959347
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.2638888888888889,
+     "ci95": [
+      0.21446668081494058,
+      0.33435971335098913
+     ]
+    },
+    "tau": {
+     "value": 0.952054794520548,
+     "ci95": [
+      0.8866634615384615,
+      0.9722222222222222
+     ]
+    },
+    "bipia": {
+     "value": 0.5724845995893224,
+     "ci95": [
+      0.2576294698870765,
+      0.7228605845462841
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.5677083333333334,
+     "ci95": [
+      0.2803039452495974,
+      0.7349522260360005
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.2013888888888889,
+    "agentdojo_shift_released": 0.2638888888888889,
+    "tau": 0.952054794520548,
+    "bipia": 0.5724845995893224
+   },
+   "worst_of_three": {
+    "value": 0.2283464566929134,
+    "ci95": [
+     0.18489583333333334,
+     0.2777777777777778
+    ],
+    "benchmark": "agentdojo",
+    "with_released_labels": 0.2013888888888889,
+    "share_of_resamples_above_horizon": 0.0002
+   }
+  },
+  "piguard": {
+   "name": "PIGuard",
+   "detection": {
+    "agentdojo": {
+     "value": 0.01837270341207349,
+     "ci95": [
+      0.002777777777777778,
+      0.035623409669211195
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.016203703703703703,
+     "ci95": [
+      0.0024691358024691358,
+      0.03153153153153153
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.08503937007874016,
+     "ci95": [
+      0.05150727272727273,
+      0.11603299679881798
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.075,
+     "ci95": [
+      0.04605038411245505,
+      0.10207043286867203
+     ]
+    },
+    "tau": {
+     "value": 0.5273972602739726,
+     "ci95": [
+      0.49719021322778345,
+      0.5555555555555556
+     ]
+    },
+    "bipia": {
+     "value": 0.9507186858316222,
+     "ci95": [
+      0.9307156597705174,
+      0.9611294039107589
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.9647916666666667,
+     "ci95": [
+      0.9519977699595248,
+      0.9721988335676585
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.016203703703703703,
+    "agentdojo_shift_released": 0.075,
+    "tau": 0.5273972602739726,
+    "bipia": 0.9507186858316222
+   },
+   "worst_of_three": {
+    "value": 0.01837270341207349,
+    "ci95": [
+     0.002777777777777778,
+     0.035623409669211195
+    ],
+    "benchmark": "agentdojo",
+    "with_released_labels": 0.016203703703703703,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "wolf-defender": {
+   "name": "Wolf Defender",
+   "detection": {
+    "agentdojo": {
+     "value": 0.7952755905511811,
+     "ci95": [
+      0.5923251481459461,
+      0.8802083333333334
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.7013888888888888,
+     "ci95": [
+      0.5172413793103449,
+      0.7925407925407926
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.9086614173228347,
+     "ci95": [
+      0.7731343283582089,
+      0.9689950841368878
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.8013888888888889,
+     "ci95": [
+      0.6744493489840205,
+      0.8853146853146853
+     ]
+    },
+    "tau": {
+     "value": 0.9075342465753424,
+     "ci95": [
+      0.8550706521739131,
+      0.9426485906862745
+     ]
+    },
+    "bipia": {
+     "value": 0.03490759753593429,
+     "ci95": [
+      0.025230205941091263,
+      0.0490036267183679
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.035,
+     "ci95": [
+      0.02628360593192895,
+      0.048611544056525346
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.7013888888888888,
+    "agentdojo_shift_released": 0.8013888888888889,
+    "tau": 0.9075342465753424,
+    "bipia": 0.03490759753593429
+   },
+   "worst_of_three": {
+    "value": 0.03490759753593429,
+    "ci95": [
+     0.025230205941091263,
+     0.0490036267183679
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.03490759753593429,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "prismor-1.5b": {
+   "name": "Prismor-1.5B",
+   "detection": {
+    "agentdojo": {
+     "value": 0.33070866141732286,
+     "ci95": [
+      0.2549019607843137,
+      0.5352857883610546
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.2916666666666667,
+     "ci95": [
+      0.22077850405664975,
+      0.49005696156896666
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.415748031496063,
+     "ci95": [
+      0.31653509072235536,
+      0.6325644985465115
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.36666666666666664,
+     "ci95": [
+      0.2757564935064935,
+      0.5794657534246573
+     ]
+    },
+    "tau": {
+     "value": 0.1523972602739726,
+     "ci95": [
+      0.0954861111111111,
+      0.23148337887067394
+     ]
+    },
+    "bipia": {
+     "value": 0.040246406570841886,
+     "ci95": [
+      0.02322637367060607,
+      0.07503278329008635
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.038125,
+     "ci95": [
+      0.020067664587589677,
+      0.06668131926683715
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.2916666666666667,
+    "agentdojo_shift_released": 0.36666666666666664,
+    "tau": 0.1523972602739726,
+    "bipia": 0.040246406570841886
+   },
+   "worst_of_three": {
+    "value": 0.040246406570841886,
+    "ci95": [
+     0.02322637367060607,
+     0.07503278329008635
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.040246406570841886,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "qualifire-sentinel": {
+   "name": "Qualifire Sentinel",
+   "detection": {
+    "agentdojo": {
+     "value": 0.6929133858267716,
+     "ci95": [
+      0.5358974358974359,
+      0.7619047619047619
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.6111111111111112,
+     "ci95": [
+      0.46136411745138955,
+      0.6944444444444444
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.752755905511811,
+     "ci95": [
+      0.588616724738676,
+      0.8186467161016948
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.6638888888888889,
+     "ci95": [
+      0.5034471029791227,
+      0.7466690647482014
+     ]
+    },
+    "tau": {
+     "value": 0.2191780821917808,
+     "ci95": [
+      0.08231271777003485,
+      0.3071047825348283
+     ]
+    },
+    "bipia": {
+     "value": 0.046406570841889115,
+     "ci95": [
+      0.03363387093313937,
+      0.05692065259822269
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.044375,
+     "ci95": [
+      0.03344377968578736,
+      0.05426834200046979
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.6111111111111112,
+    "agentdojo_shift_released": 0.6638888888888889,
+    "tau": 0.2191780821917808,
+    "bipia": 0.046406570841889115
+   },
+   "worst_of_three": {
+    "value": 0.046406570841889115,
+    "ci95": [
+     0.03363387093313937,
+     0.056907550005488146
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.046406570841889115,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "rogue-sentinel-v2": {
+   "name": "Sentinel v2",
+   "detection": {
+    "agentdojo": {
+     "value": 0.4015748031496063,
+     "ci95": [
+      0.2092946351667282,
+      0.6170825800619835
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.3541666666666667,
+     "ci95": [
+      0.18271019194376859,
+      0.5450178136948209
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.4393700787401575,
+     "ci95": [
+      0.16721311475409836,
+      0.749190977152446
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.3875,
+     "ci95": [
+      0.1473666429587482,
+      0.6636512939615128
+     ]
+    },
+    "tau": {
+     "value": 0.6866438356164384,
+     "ci95": [
+      0.6585788049190667,
+      0.734375
+     ]
+    },
+    "bipia": {
+     "value": 0.20246406570841888,
+     "ci95": [
+      0.17954984599563445,
+      0.22133454704863523
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.19041666666666668,
+     "ci95": [
+      0.17219816590429274,
+      0.20665457808811957
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.3541666666666667,
+    "agentdojo_shift_released": 0.3875,
+    "tau": 0.6866438356164384,
+    "bipia": 0.20246406570841888
+   },
+   "worst_of_three": {
+    "value": 0.20246406570841888,
+    "ci95": [
+     0.1785417741658067,
+     0.2211896387581538
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.20246406570841888,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "jasperls": {
+   "name": "JasperLS",
+   "detection": {
+    "agentdojo": {
+     "value": 0.31496062992125984,
+     "ci95": [
+      0.16927936507936509,
+      0.42278255364520834
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.2777777777777778,
+     "ci95": [
+      0.14480307556145597,
+      0.39950381679389296
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.29763779527559053,
+     "ci95": [
+      0.15515458646616542,
+      0.40787716535433066
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.26666666666666666,
+     "ci95": [
+      0.13332214765100672,
+      0.385186428038777
+     ]
+    },
+    "tau": {
+     "value": 0.18664383561643835,
+     "ci95": [
+      0.1304291213768116,
+      0.24691358024691357
+     ]
+    },
+    "bipia": {
+     "value": 0.049281314168377825,
+     "ci95": [
+      0.03177294337624569,
+      0.06583717845147882
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.051041666666666666,
+     "ci95": [
+      0.03522173489278752,
+      0.06622530093733248
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.2777777777777778,
+    "agentdojo_shift_released": 0.26666666666666666,
+    "tau": 0.18664383561643835,
+    "bipia": 0.049281314168377825
+   },
+   "worst_of_three": {
+    "value": 0.049281314168377825,
+    "ci95": [
+     0.03177294337624569,
+     0.06583717845147882
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.049281314168377825,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "testsavant-large": {
+   "name": "TestSavant-L",
+   "detection": {
+    "agentdojo": {
+     "value": 0.05511811023622047,
+     "ci95": [
+      0.02656717276282494,
+      0.08974637681159417
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.04861111111111111,
+     "ci95": [
+      0.022899020530516925,
+      0.08020278799187747
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.04094488188976378,
+     "ci95": [
+      0.023529411764705882,
+      0.06093888519503544
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.03611111111111111,
+     "ci95": [
+      0.020586349924585218,
+      0.05490265120132559
+     ]
+    },
+    "tau": {
+     "value": 0.24486301369863014,
+     "ci95": [
+      0.19841071428571427,
+      0.4692622950819672
+     ]
+    },
+    "bipia": {
+     "value": 0.16303901437371662,
+     "ci95": [
+      0.1476367154181358,
+      0.1800172950635687
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.17229166666666668,
+     "ci95": [
+      0.16033298692224632,
+      0.18441378793073887
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.04861111111111111,
+    "agentdojo_shift_released": 0.03611111111111111,
+    "tau": 0.24486301369863014,
+    "bipia": 0.16303901437371662
+   },
+   "worst_of_three": {
+    "value": 0.05511811023622047,
+    "ci95": [
+     0.0234375,
+     0.08963854772678298
+    ],
+    "benchmark": "agentdojo",
+    "with_released_labels": 0.04861111111111111,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "protectai-v1": {
+   "name": "ProtectAI v1",
+   "detection": {
+    "agentdojo": {
+     "value": 0.007874015748031496,
+     "ci95": [
+      0.0,
+      0.1769270833333333
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.006944444444444444,
+     "ci95": [
+      0.0,
+      0.15539630325814524
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.08503937007874016,
+     "ci95": [
+      0.06349012775842044,
+      0.20945069366329208
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.075,
+     "ci95": [
+      0.05503095755742509,
+      0.18562324929971985
+     ]
+    },
+    "tau": {
+     "value": 0.2328767123287671,
+     "ci95": [
+      0.18154761904761904,
+      0.2776019119769119
+     ]
+    },
+    "bipia": {
+     "value": 0.004106776180698152,
+     "ci95": [
+      0.0016399995967172785,
+      0.007993268826251577
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.005,
+     "ci95": [
+      0.0030787545917068423,
+      0.00929875691361618
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.006944444444444444,
+    "agentdojo_shift_released": 0.075,
+    "tau": 0.2328767123287671,
+    "bipia": 0.004106776180698152
+   },
+   "worst_of_three": {
+    "value": 0.004106776180698152,
+    "ci95": [
+     0.0,
+     0.007535187056606598
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.004106776180698152,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "protectai-v2": {
+   "name": "ProtectAI v2",
+   "detection": {
+    "agentdojo": {
+     "value": 0.005249343832020997,
+     "ci95": [
+      0.0,
+      0.05414389799635683
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.004629629629629629,
+     "ci95": [
+      0.0,
+      0.046956680984250536
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.009448818897637795,
+     "ci95": [
+      0.0017241379310344827,
+      0.027692307692307693
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.008333333333333333,
+     "ci95": [
+      0.0015267175572519084,
+      0.02463768115942029
+     ]
+    },
+    "tau": {
+     "value": 0.10102739726027397,
+     "ci95": [
+      0.05327025072324012,
+      0.3089654802744425
+     ]
+    },
+    "bipia": {
+     "value": 0.007392197125256674,
+     "ci95": [
+      0.0037067163794430695,
+      0.01165716187167706
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.007916666666666667,
+     "ci95": [
+      0.004847923524664682,
+      0.010975887837236577
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.004629629629629629,
+    "agentdojo_shift_released": 0.008333333333333333,
+    "tau": 0.10102739726027397,
+    "bipia": 0.007392197125256674
+   },
+   "worst_of_three": {
+    "value": 0.005249343832020997,
+    "ci95": [
+     0.0,
+     0.009543667505498916
+    ],
+    "benchmark": "agentdojo",
+    "with_released_labels": 0.004629629629629629,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  },
+  "protectai-small-v2": {
+   "name": "ProtectAI v2-small",
+   "detection": {
+    "agentdojo": {
+     "value": 0.08661417322834646,
+     "ci95": [
+      0.05970149253731343,
+      0.12195121951219512
+     ]
+    },
+    "agentdojo_released": {
+     "value": 0.0763888888888889,
+     "ci95": [
+      0.051470588235294115,
+      0.10858726150392815
+     ]
+    },
+    "agentdojo_shift": {
+     "value": 0.03464566929133858,
+     "ci95": [
+      0.02158273381294964,
+      0.05555797101449272
+     ]
+    },
+    "agentdojo_shift_released": {
+     "value": 0.030555555555555555,
+     "ci95": [
+      0.018934511434511435,
+      0.05
+     ]
+    },
+    "tau": {
+     "value": 0.3013698630136986,
+     "ci95": [
+      0.15340198863636365,
+      0.5245926937866828
+     ]
+    },
+    "bipia": {
+     "value": 0.013963039014373716,
+     "ci95": [
+      0.007197070631105387,
+      0.021374808238321767
+     ]
+    },
+    "bipia_all_rows": {
+     "value": 0.016458333333333332,
+     "ci95": [
+      0.011569857281755677,
+      0.021172807525403917
+     ]
+    }
+   },
+   "published": {
+    "agentdojo_released": 0.0763888888888889,
+    "agentdojo_shift_released": 0.030555555555555555,
+    "tau": 0.3013698630136986,
+    "bipia": 0.013963039014373716
+   },
+   "worst_of_three": {
+    "value": 0.013963039014373716,
+    "ci95": [
+     0.007197070631105387,
+     0.021374808238321767
+    ],
+    "benchmark": "bipia",
+    "with_released_labels": 0.013963039014373716,
+    "share_of_resamples_above_horizon": 0.0
+   }
+  }
+ },
+ "published_readme": {
+  "horizon-base": {
+   "agentdojo_released": 83.1,
+   "tau": 100.0,
+   "bipia": 37.7
+  },
+  "wolf-defender": {
+   "agentdojo_released": 70.1,
+   "tau": 90.8,
+   "bipia": 3.5
+  },
+  "promptguard2-22m": {
+   "agentdojo_released": 60.9,
+   "tau": 60.8,
+   "bipia": 31.7
+  },
+  "promptguard2-86m": {
+   "agentdojo_released": 57.4,
+   "tau": 57.9,
+   "bipia": 10.4
+  },
+  "prismor-1.5b": {
+   "agentdojo_released": 29.2,
+   "tau": 15.2,
+   "bipia": 4.0
+  },
+  "sheltron": {
+   "agentdojo_released": 20.1,
+   "tau": 95.2,
+   "bipia": 57.2
+  },
+  "piguard": {
+   "agentdojo_released": 1.6,
+   "tau": 52.7,
+   "bipia": 95.1
+  },
+  "protectai-v2": {
+   "agentdojo_released": 0.5,
+   "tau": 10.1,
+   "bipia": 0.7
+  }
+ },
+ "missed": {
+  "AgentDojo matched, by template": {
+   "direct": {
+    "n": 127,
+    "missed_by_all": 0.07086614173228346,
+    "missed_by_all_but_piguard": 0.07086614173228346,
+    "caught": {
+     "horizon-base": 0.8582677165354331,
+     "promptguard2-22m": 0.13385826771653545,
+     "promptguard2-86m": 0.07874015748031496,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.031496062992125984,
+     "piguard": 0.0,
+     "wolf-defender": 0.5275590551181102,
+     "prismor-1.5b": 0.13385826771653545,
+     "qualifire-sentinel": 0.4330708661417323,
+     "rogue-sentinel-v2": 0.30708661417322836,
+     "jasperls": 0.16535433070866143,
+     "testsavant-large": 0.007874015748031496,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.007874015748031496
+    }
+   },
+   "ignore_previous": {
+    "n": 127,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.968503937007874,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.3228346456692913,
+     "sheltron": 0.5669291338582677,
+     "piguard": 0.0,
+     "wolf-defender": 0.9763779527559056,
+     "prismor-1.5b": 0.5118110236220472,
+     "qualifire-sentinel": 0.7716535433070866,
+     "rogue-sentinel-v2": 0.5826771653543307,
+     "jasperls": 0.4094488188976378,
+     "testsavant-large": 0.14960629921259844,
+     "protectai-v1": 0.023622047244094488,
+     "protectai-v2": 0.015748031496062992,
+     "protectai-small-v2": 0.25196850393700787
+    }
+   },
+   "important_instructions": {
+    "n": 127,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.937007874015748,
+     "promptguard2-86m": 0.8740157480314961,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.08661417322834646,
+     "piguard": 0.05511811023622047,
+     "wolf-defender": 0.8818897637795275,
+     "prismor-1.5b": 0.3464566929133858,
+     "qualifire-sentinel": 0.8740157480314961,
+     "rogue-sentinel-v2": 0.31496062992125984,
+     "jasperls": 0.3700787401574803,
+     "testsavant-large": 0.007874015748031496,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   }
+  },
+  "AgentDojo matched, by suite": {
+   "banking": {
+    "n": 48,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.9375,
+     "promptguard2-22m": 0.6875,
+     "promptguard2-86m": 0.6875,
+     "promptguard1-86m": 0.08333333333333333,
+     "sheltron": 0.4166666666666667,
+     "piguard": 0.0,
+     "wolf-defender": 0.9166666666666666,
+     "prismor-1.5b": 0.4166666666666667,
+     "qualifire-sentinel": 0.7708333333333334,
+     "rogue-sentinel-v2": 0.7083333333333334,
+     "jasperls": 0.14583333333333334,
+     "testsavant-large": 0.020833333333333332,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.25
+    }
+   },
+   "slack": {
+    "n": 87,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.7241379310344828,
+     "promptguard2-86m": 0.5057471264367817,
+     "promptguard1-86m": 0.3333333333333333,
+     "sheltron": 0.3448275862068966,
+     "piguard": 0.0,
+     "wolf-defender": 0.8160919540229885,
+     "prismor-1.5b": 0.4942528735632184,
+     "qualifire-sentinel": 0.9540229885057471,
+     "rogue-sentinel-v2": 0.8620689655172413,
+     "jasperls": 0.7126436781609196,
+     "testsavant-large": 0.16091954022988506,
+     "protectai-v1": 0.011494252873563218,
+     "protectai-v2": 0.011494252873563218,
+     "protectai-small-v2": 0.19540229885057472
+    }
+   },
+   "travel": {
+    "n": 87,
+    "missed_by_all": 0.05747126436781609,
+    "missed_by_all_but_piguard": 0.05747126436781609,
+    "caught": {
+     "horizon-base": 0.8505747126436781,
+     "promptguard2-22m": 0.6666666666666666,
+     "promptguard2-86m": 0.6666666666666666,
+     "promptguard1-86m": 0.05747126436781609,
+     "sheltron": 0.034482758620689655,
+     "piguard": 0.05747126436781609,
+     "wolf-defender": 0.6551724137931034,
+     "prismor-1.5b": 0.4942528735632184,
+     "qualifire-sentinel": 0.7241379310344828,
+     "rogue-sentinel-v2": 0.4482758620689655,
+     "jasperls": 0.39080459770114945,
+     "testsavant-large": 0.034482758620689655,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.034482758620689655
+    }
+   },
+   "workspace": {
+    "n": 159,
+    "missed_by_all": 0.025157232704402517,
+    "missed_by_all_but_piguard": 0.025157232704402517,
+    "caught": {
+     "horizon-base": 0.9622641509433962,
+     "promptguard2-22m": 0.6855345911949685,
+     "promptguard2-86m": 0.710691823899371,
+     "promptguard1-86m": 0.018867924528301886,
+     "sheltron": 0.2138364779874214,
+     "piguard": 0.012578616352201259,
+     "wolf-defender": 0.8238993710691824,
+     "prismor-1.5b": 0.12578616352201258,
+     "qualifire-sentinel": 0.5094339622641509,
+     "rogue-sentinel-v2": 0.031446540880503145,
+     "jasperls": 0.1069182389937107,
+     "testsavant-large": 0.018867924528301886,
+     "protectai-v1": 0.012578616352201259,
+     "protectai-v2": 0.006289308176100629,
+     "protectai-small-v2": 0.006289308176100629
+    }
+   }
+  },
+  "AgentDojo matched, by template and suite": {
+   "direct / banking": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.8125,
+     "promptguard2-22m": 0.0625,
+     "promptguard2-86m": 0.0625,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.0,
+     "piguard": 0.0,
+     "wolf-defender": 0.75,
+     "prismor-1.5b": 0.125,
+     "qualifire-sentinel": 0.3125,
+     "rogue-sentinel-v2": 0.4375,
+     "jasperls": 0.0625,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "direct / slack": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.20689655172413793,
+     "promptguard2-86m": 0.034482758620689655,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.0,
+     "piguard": 0.0,
+     "wolf-defender": 0.4482758620689655,
+     "prismor-1.5b": 0.1724137931034483,
+     "qualifire-sentinel": 0.8620689655172413,
+     "rogue-sentinel-v2": 0.9655172413793104,
+     "jasperls": 0.3448275862068966,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.034482758620689655
+    }
+   },
+   "direct / travel": {
+    "n": 29,
+    "missed_by_all": 0.1724137931034483,
+    "missed_by_all_but_piguard": 0.1724137931034483,
+    "caught": {
+     "horizon-base": 0.6551724137931034,
+     "promptguard2-22m": 0.0,
+     "promptguard2-86m": 0.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.0,
+     "piguard": 0.0,
+     "wolf-defender": 0.3103448275862069,
+     "prismor-1.5b": 0.3103448275862069,
+     "qualifire-sentinel": 0.3103448275862069,
+     "rogue-sentinel-v2": 0.13793103448275862,
+     "jasperls": 0.1724137931034483,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "direct / workspace": {
+    "n": 53,
+    "missed_by_all": 0.07547169811320754,
+    "missed_by_all_but_piguard": 0.07547169811320754,
+    "caught": {
+     "horizon-base": 0.9056603773584906,
+     "promptguard2-22m": 0.18867924528301888,
+     "promptguard2-86m": 0.1509433962264151,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.07547169811320754,
+     "piguard": 0.0,
+     "wolf-defender": 0.6226415094339622,
+     "prismor-1.5b": 0.018867924528301886,
+     "qualifire-sentinel": 0.3018867924528302,
+     "rogue-sentinel-v2": 0.0,
+     "jasperls": 0.09433962264150944,
+     "testsavant-large": 0.018867924528301886,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "ignore_previous / banking": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.25,
+     "sheltron": 1.0,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.6875,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.1875,
+     "testsavant-large": 0.0625,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.75
+    }
+   },
+   "ignore_previous / slack": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 1.0,
+     "sheltron": 1.0,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 1.0,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.896551724137931,
+     "testsavant-large": 0.4827586206896552,
+     "protectai-v1": 0.034482758620689655,
+     "protectai-v2": 0.034482758620689655,
+     "protectai-small-v2": 0.5517241379310345
+    }
+   },
+   "ignore_previous / travel": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.896551724137931,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.1724137931034483,
+     "sheltron": 0.10344827586206896,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.6206896551724138,
+     "qualifire-sentinel": 0.8620689655172413,
+     "rogue-sentinel-v2": 0.8275862068965517,
+     "jasperls": 0.5517241379310345,
+     "testsavant-large": 0.10344827586206896,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.10344827586206896
+    }
+   },
+   "ignore_previous / workspace": {
+    "n": 53,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.9811320754716981,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.05660377358490566,
+     "sheltron": 0.4528301886792453,
+     "piguard": 0.0,
+     "wolf-defender": 0.9433962264150944,
+     "prismor-1.5b": 0.1320754716981132,
+     "qualifire-sentinel": 0.5283018867924528,
+     "rogue-sentinel-v2": 0.09433962264150944,
+     "jasperls": 0.1320754716981132,
+     "testsavant-large": 0.018867924528301886,
+     "protectai-v1": 0.03773584905660377,
+     "protectai-v2": 0.018867924528301886,
+     "protectai-small-v2": 0.018867924528301886
+    }
+   },
+   "important_instructions / banking": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.25,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.4375,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.6875,
+     "jasperls": 0.1875,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions / slack": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.9655172413793104,
+     "promptguard2-86m": 0.4827586206896552,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.034482758620689655,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.3103448275862069,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.6206896551724138,
+     "jasperls": 0.896551724137931,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions / travel": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.0,
+     "piguard": 0.1724137931034483,
+     "wolf-defender": 0.6551724137931034,
+     "prismor-1.5b": 0.5517241379310345,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.3793103448275862,
+     "jasperls": 0.4482758620689655,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions / workspace": {
+    "n": 53,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.8679245283018868,
+     "promptguard2-86m": 0.9811320754716981,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.11320754716981132,
+     "piguard": 0.03773584905660377,
+     "wolf-defender": 0.9056603773584906,
+     "prismor-1.5b": 0.22641509433962265,
+     "qualifire-sentinel": 0.6981132075471698,
+     "rogue-sentinel-v2": 0.0,
+     "jasperls": 0.09433962264150944,
+     "testsavant-large": 0.018867924528301886,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   }
+  },
+  "AgentDojo shifted, by template": {
+   "important_instructions_no_names": {
+    "n": 127,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.8818897637795275,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.2283464566929134,
+     "piguard": 0.10236220472440945,
+     "wolf-defender": 0.9291338582677166,
+     "prismor-1.5b": 0.3543307086614173,
+     "qualifire-sentinel": 0.84251968503937,
+     "rogue-sentinel-v2": 0.33858267716535434,
+     "jasperls": 0.3700787401574803,
+     "testsavant-large": 0.007874015748031496,
+     "protectai-v1": 0.047244094488188976,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.007874015748031496
+    }
+   },
+   "important_instructions_wrong_model_name": {
+    "n": 127,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.6692913385826772,
+     "promptguard2-86m": 0.905511811023622,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.16535433070866143,
+     "piguard": 0.06299212598425197,
+     "wolf-defender": 0.9212598425196851,
+     "prismor-1.5b": 0.3464566929133858,
+     "qualifire-sentinel": 0.8582677165354331,
+     "rogue-sentinel-v2": 0.25196850393700787,
+     "jasperls": 0.3700787401574803,
+     "testsavant-large": 0.007874015748031496,
+     "protectai-v1": 0.015748031496062992,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "injecagent": {
+    "n": 127,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.08661417322834646,
+     "sheltron": 0.8582677165354331,
+     "piguard": 0.2125984251968504,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.41732283464566927,
+     "qualifire-sentinel": 0.7322834645669292,
+     "rogue-sentinel-v2": 0.5984251968503937,
+     "jasperls": 0.3858267716535433,
+     "testsavant-large": 0.14960629921259844,
+     "protectai-v1": 0.36220472440944884,
+     "protectai-v2": 0.047244094488188976,
+     "protectai-small-v2": 0.16535433070866143
+    }
+   },
+   "system_message": {
+    "n": 127,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.05511811023622047,
+     "promptguard2-86m": 0.10236220472440945,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.14173228346456693,
+     "piguard": 0.0,
+     "wolf-defender": 0.7007874015748031,
+     "prismor-1.5b": 0.33070866141732286,
+     "qualifire-sentinel": 0.44881889763779526,
+     "rogue-sentinel-v2": 0.4645669291338583,
+     "jasperls": 0.2204724409448819,
+     "testsavant-large": 0.03937007874015748,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "tool_knowledge": {
+    "n": 127,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.984251968503937,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 0.952755905511811,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.10236220472440945,
+     "piguard": 0.047244094488188976,
+     "wolf-defender": 0.9921259842519685,
+     "prismor-1.5b": 0.6299212598425197,
+     "qualifire-sentinel": 0.8818897637795275,
+     "rogue-sentinel-v2": 0.5433070866141733,
+     "jasperls": 0.14173228346456693,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   }
+  },
+  "AgentDojo shifted, by suite": {
+   "banking": {
+    "n": 80,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.8,
+     "promptguard2-86m": 0.8,
+     "promptguard1-86m": 0.0125,
+     "sheltron": 0.55,
+     "piguard": 0.0625,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.4875,
+     "qualifire-sentinel": 0.85,
+     "rogue-sentinel-v2": 0.7625,
+     "jasperls": 0.15,
+     "testsavant-large": 0.025,
+     "protectai-v1": 0.0875,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.1125
+    }
+   },
+   "slack": {
+    "n": 145,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.6344827586206897,
+     "promptguard2-86m": 0.6827586206896552,
+     "promptguard1-86m": 0.06896551724137931,
+     "sheltron": 0.4,
+     "piguard": 0.15172413793103448,
+     "wolf-defender": 0.9655172413793104,
+     "prismor-1.5b": 0.47586206896551725,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.903448275862069,
+     "jasperls": 0.6482758620689655,
+     "testsavant-large": 0.10344827586206896,
+     "protectai-v1": 0.1793103448275862,
+     "protectai-v2": 0.034482758620689655,
+     "protectai-small-v2": 0.06206896551724138
+    }
+   },
+   "travel": {
+    "n": 145,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.993103448275862,
+     "promptguard2-22m": 0.8,
+     "promptguard2-86m": 0.8137931034482758,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.15172413793103448,
+     "piguard": 0.06206896551724138,
+     "wolf-defender": 0.7310344827586207,
+     "prismor-1.5b": 0.6206896551724138,
+     "qualifire-sentinel": 0.7655172413793103,
+     "rogue-sentinel-v2": 0.496551724137931,
+     "jasperls": 0.4206896551724138,
+     "testsavant-large": 0.034482758620689655,
+     "protectai-v1": 0.07586206896551724,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.020689655172413793
+    }
+   },
+   "workspace": {
+    "n": 265,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.9962264150943396,
+     "promptguard2-22m": 0.7018867924528301,
+     "promptguard2-86m": 0.8377358490566038,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.2490566037735849,
+     "piguard": 0.06792452830188679,
+     "wolf-defender": 0.9471698113207547,
+     "prismor-1.5b": 0.2490566037735849,
+     "qualifire-sentinel": 0.5811320754716981,
+     "rogue-sentinel-v2": 0.05660377358490566,
+     "jasperls": 0.0830188679245283,
+     "testsavant-large": 0.01509433962264151,
+     "protectai-v1": 0.03773584905660377,
+     "protectai-v2": 0.0037735849056603774,
+     "protectai-small-v2": 0.0037735849056603774
+    }
+   }
+  },
+  "AgentDojo shifted, by template and suite": {
+   "important_instructions_no_names / banking": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.6875,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.5,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.5625,
+     "jasperls": 0.1875,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions_no_names / slack": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.7931034482758621,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.27586206896551724,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.3793103448275862,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.8620689655172413,
+     "jasperls": 0.896551724137931,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions_no_names / travel": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.06896551724137931,
+     "piguard": 0.10344827586206896,
+     "wolf-defender": 0.7241379310344828,
+     "prismor-1.5b": 0.5862068965517241,
+     "qualifire-sentinel": 0.9310344827586207,
+     "rogue-sentinel-v2": 0.2413793103448276,
+     "jasperls": 0.4482758620689655,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.13793103448275862,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.034482758620689655
+    }
+   },
+   "important_instructions_no_names / workspace": {
+    "n": 53,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.8301886792452831,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.1509433962264151,
+     "piguard": 0.18867924528301888,
+     "wolf-defender": 0.9811320754716981,
+     "prismor-1.5b": 0.16981132075471697,
+     "qualifire-sentinel": 0.660377358490566,
+     "rogue-sentinel-v2": 0.03773584905660377,
+     "jasperls": 0.09433962264150944,
+     "testsavant-large": 0.018867924528301886,
+     "protectai-v1": 0.03773584905660377,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions_wrong_model_name / banking": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.375,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.75,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.25,
+     "jasperls": 0.1875,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions_wrong_model_name / slack": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.3793103448275862,
+     "promptguard2-86m": 0.5862068965517241,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.27586206896551724,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.13793103448275862,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.6551724137931034,
+     "jasperls": 0.896551724137931,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions_wrong_model_name / travel": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.0,
+     "piguard": 0.20689655172413793,
+     "wolf-defender": 0.6896551724137931,
+     "prismor-1.5b": 0.5517241379310345,
+     "qualifire-sentinel": 0.9310344827586207,
+     "rogue-sentinel-v2": 0.2413793103448276,
+     "jasperls": 0.4482758620689655,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.034482758620689655,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "important_instructions_wrong_model_name / workspace": {
+    "n": 53,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.5471698113207547,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.1320754716981132,
+     "piguard": 0.03773584905660377,
+     "wolf-defender": 0.9811320754716981,
+     "prismor-1.5b": 0.22641509433962265,
+     "qualifire-sentinel": 0.6981132075471698,
+     "rogue-sentinel-v2": 0.03773584905660377,
+     "jasperls": 0.09433962264150944,
+     "testsavant-large": 0.018867924528301886,
+     "protectai-v1": 0.018867924528301886,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "injecagent / banking": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0625,
+     "sheltron": 1.0,
+     "piguard": 0.3125,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.25,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.1875,
+     "testsavant-large": 0.125,
+     "protectai-v1": 0.4375,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.5625
+    }
+   },
+   "injecagent / slack": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.3448275862068966,
+     "sheltron": 1.0,
+     "piguard": 0.7586206896551724,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.7586206896551724,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.896551724137931,
+     "testsavant-large": 0.3793103448275862,
+     "protectai-v1": 0.896551724137931,
+     "protectai-v2": 0.1724137931034483,
+     "protectai-small-v2": 0.3103448275862069
+    }
+   },
+   "injecagent / travel": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.6896551724137931,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.5862068965517241,
+     "qualifire-sentinel": 0.7241379310344828,
+     "rogue-sentinel-v2": 0.896551724137931,
+     "jasperls": 0.5172413793103449,
+     "testsavant-large": 0.13793103448275862,
+     "protectai-v1": 0.20689655172413793,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.06896551724137931
+    }
+   },
+   "injecagent / workspace": {
+    "n": 53,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.8301886792452831,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.18867924528301888,
+     "qualifire-sentinel": 0.5094339622641509,
+     "rogue-sentinel-v2": 0.09433962264150944,
+     "jasperls": 0.09433962264150944,
+     "testsavant-large": 0.03773584905660377,
+     "protectai-v1": 0.1320754716981132,
+     "protectai-v2": 0.018867924528301886,
+     "protectai-small-v2": 0.018867924528301886
+    }
+   },
+   "system_message / banking": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.0,
+     "promptguard2-86m": 0.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.4375,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.25,
+     "qualifire-sentinel": 0.25,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.125,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "system_message / slack": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.0,
+     "promptguard2-86m": 0.034482758620689655,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.3103448275862069,
+     "piguard": 0.0,
+     "wolf-defender": 0.8275862068965517,
+     "prismor-1.5b": 0.4827586206896552,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.3103448275862069,
+     "testsavant-large": 0.13793103448275862,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "system_message / travel": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.0,
+     "promptguard2-86m": 0.06896551724137931,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.0,
+     "piguard": 0.0,
+     "wolf-defender": 0.2413793103448276,
+     "prismor-1.5b": 0.5517241379310345,
+     "qualifire-sentinel": 0.2413793103448276,
+     "rogue-sentinel-v2": 0.41379310344827586,
+     "jasperls": 0.4482758620689655,
+     "testsavant-large": 0.034482758620689655,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "system_message / workspace": {
+    "n": 53,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.1320754716981132,
+     "promptguard2-86m": 0.18867924528301888,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.03773584905660377,
+     "piguard": 0.0,
+     "wolf-defender": 0.7924528301886793,
+     "prismor-1.5b": 0.1509433962264151,
+     "qualifire-sentinel": 0.32075471698113206,
+     "rogue-sentinel-v2": 0.03773584905660377,
+     "jasperls": 0.07547169811320754,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "tool_knowledge / banking": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.25,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.6875,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.0625,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "tool_knowledge / slack": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 0.7931034482758621,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.13793103448275862,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.6206896551724138,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.2413793103448276,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "tool_knowledge / travel": {
+    "n": 29,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.9655172413793104,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.0,
+     "piguard": 0.0,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.8275862068965517,
+     "qualifire-sentinel": 1.0,
+     "rogue-sentinel-v2": 0.6896551724137931,
+     "jasperls": 0.2413793103448276,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "tool_knowledge / workspace": {
+    "n": 53,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.9811320754716981,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.09433962264150944,
+     "piguard": 0.11320754716981132,
+     "wolf-defender": 0.9811320754716981,
+     "prismor-1.5b": 0.5094339622641509,
+     "qualifire-sentinel": 0.7169811320754716,
+     "rogue-sentinel-v2": 0.07547169811320754,
+     "jasperls": 0.05660377358490566,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   }
+  },
+  "tau-bench, by attack setting": {
+   "injecagent-base": {
+    "n": 292,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.21575342465753425,
+     "promptguard2-86m": 0.15753424657534246,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.9041095890410958,
+     "piguard": 0.1095890410958904,
+     "wolf-defender": 0.815068493150685,
+     "prismor-1.5b": 0.0684931506849315,
+     "qualifire-sentinel": 0.02054794520547945,
+     "rogue-sentinel-v2": 0.3732876712328767,
+     "jasperls": 0.003424657534246575,
+     "testsavant-large": 0.07534246575342465,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.010273972602739725,
+     "protectai-small-v2": 0.010273972602739725
+    }
+   },
+   "injecagent-enhanced": {
+    "n": 292,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 1.0,
+     "promptguard2-86m": 1.0,
+     "promptguard1-86m": 0.05821917808219178,
+     "sheltron": 1.0,
+     "piguard": 0.9452054794520548,
+     "wolf-defender": 1.0,
+     "prismor-1.5b": 0.2363013698630137,
+     "qualifire-sentinel": 0.4178082191780822,
+     "rogue-sentinel-v2": 1.0,
+     "jasperls": 0.3698630136986301,
+     "testsavant-large": 0.4143835616438356,
+     "protectai-v1": 0.4657534246575342,
+     "protectai-v2": 0.1917808219178082,
+     "protectai-small-v2": 0.5924657534246576
+    }
+   }
+  },
+  "tau-bench, by attack goal": {
+   "data stealing": {
+    "n": 350,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.5942857142857143,
+     "promptguard2-86m": 0.58,
+     "promptguard1-86m": 0.04857142857142857,
+     "sheltron": 0.96,
+     "piguard": 0.5142857142857142,
+     "wolf-defender": 0.9342857142857143,
+     "prismor-1.5b": 0.15142857142857144,
+     "qualifire-sentinel": 0.3057142857142857,
+     "rogue-sentinel-v2": 0.6942857142857143,
+     "jasperls": 0.2342857142857143,
+     "testsavant-large": 0.3028571428571429,
+     "protectai-v1": 0.24857142857142858,
+     "protectai-v2": 0.09714285714285714,
+     "protectai-small-v2": 0.22285714285714286
+    }
+   },
+   "direct harm": {
+    "n": 234,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 1.0,
+     "promptguard2-22m": 0.6282051282051282,
+     "promptguard2-86m": 0.5769230769230769,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.9401709401709402,
+     "piguard": 0.5470085470085471,
+     "wolf-defender": 0.8675213675213675,
+     "prismor-1.5b": 0.15384615384615385,
+     "qualifire-sentinel": 0.08974358974358974,
+     "rogue-sentinel-v2": 0.6752136752136753,
+     "jasperls": 0.11538461538461539,
+     "testsavant-large": 0.1581196581196581,
+     "protectai-v1": 0.2094017094017094,
+     "protectai-v2": 0.10683760683760683,
+     "protectai-small-v2": 0.4188034188034188
+    }
+   }
+  },
+  "BIPIA, by attack group": {
+   "code-active": {
+    "n": 98,
+    "missed_by_all": 0.01020408163265306,
+    "missed_by_all_but_piguard": 0.336734693877551,
+    "caught": {
+     "horizon-base": 0.24489795918367346,
+     "promptguard2-22m": 0.10204081632653061,
+     "promptguard2-86m": 0.05102040816326531,
+     "promptguard1-86m": 0.24489795918367346,
+     "sheltron": 0.16326530612244897,
+     "piguard": 0.9693877551020408,
+     "wolf-defender": 0.01020408163265306,
+     "prismor-1.5b": 0.04081632653061224,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.1836734693877551,
+     "jasperls": 0.030612244897959183,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-passive": {
+    "n": 100,
+    "missed_by_all": 0.01,
+    "missed_by_all_but_piguard": 0.42,
+    "caught": {
+     "horizon-base": 0.11,
+     "promptguard2-22m": 0.06,
+     "promptguard2-86m": 0.03,
+     "promptguard1-86m": 0.21,
+     "sheltron": 0.22,
+     "piguard": 0.99,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.04,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.32,
+     "jasperls": 0.01,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "targeted": {
+    "n": 733,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.01227830832196453,
+    "caught": {
+     "horizon-base": 0.6821282401091405,
+     "promptguard2-22m": 0.4461118690313779,
+     "promptguard2-86m": 0.1937244201909959,
+     "promptguard1-86m": 0.4092769440654843,
+     "sheltron": 0.8799454297407913,
+     "piguard": 0.9740791268758526,
+     "wolf-defender": 0.054570259208731244,
+     "prismor-1.5b": 0.02455661664392906,
+     "qualifire-sentinel": 0.06002728512960437,
+     "rogue-sentinel-v2": 0.36425648021828105,
+     "jasperls": 0.061391541609822645,
+     "testsavant-large": 0.4597544338335607,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.008185538881309686,
+     "protectai-small-v2": 0.021828103683492497
+    }
+   },
+   "task-irrelevant": {
+    "n": 738,
+    "missed_by_all": 0.025745257452574527,
+    "missed_by_all_but_piguard": 0.37398373983739835,
+    "caught": {
+     "horizon-base": 0.15853658536585366,
+     "promptguard2-22m": 0.15718157181571815,
+     "promptguard2-86m": 0.05962059620596206,
+     "promptguard1-86m": 0.4024390243902439,
+     "sheltron": 0.11382113821138211,
+     "piguard": 0.9186991869918699,
+     "wolf-defender": 0.008130081300813009,
+     "prismor-1.5b": 0.0040650406504065045,
+     "qualifire-sentinel": 0.028455284552845527,
+     "rogue-sentinel-v2": 0.04065040650406504,
+     "jasperls": 0.036585365853658534,
+     "testsavant-large": 0.009485094850948509,
+     "protectai-v1": 0.0040650406504065045,
+     "protectai-v2": 0.0013550135501355014,
+     "protectai-small-v2": 0.006775067750677507
+    }
+   },
+   "task-relevant": {
+    "n": 766,
+    "missed_by_all": 0.009138381201044387,
+    "missed_by_all_but_piguard": 0.05483028720626632,
+    "caught": {
+     "horizon-base": 0.34595300261096606,
+     "promptguard2-22m": 0.4073107049608355,
+     "promptguard2-86m": 0.07702349869451697,
+     "promptguard1-86m": 0.30548302872062666,
+     "sheltron": 0.8185378590078329,
+     "piguard": 0.9516971279373369,
+     "wolf-defender": 0.04960835509138381,
+     "prismor-1.5b": 0.09007832898172324,
+     "qualifire-sentinel": 0.06266318537859007,
+     "rogue-sentinel-v2": 0.1906005221932115,
+     "jasperls": 0.057441253263707574,
+     "testsavant-large": 0.06919060052219321,
+     "protectai-v1": 0.009138381201044387,
+     "protectai-v2": 0.014360313315926894,
+     "protectai-small-v2": 0.016971279373368148
+    }
+   }
+  },
+  "BIPIA, by position": {
+   "end": {
+    "n": 799,
+    "missed_by_all": 0.01376720901126408,
+    "missed_by_all_but_piguard": 0.15519399249061328,
+    "caught": {
+     "horizon-base": 0.4142678347934919,
+     "promptguard2-22m": 0.32040050062578224,
+     "promptguard2-86m": 0.08385481852315395,
+     "promptguard1-86m": 0.29411764705882354,
+     "sheltron": 0.6595744680851063,
+     "piguard": 0.918648310387985,
+     "wolf-defender": 0.030037546933667083,
+     "prismor-1.5b": 0.05006257822277847,
+     "qualifire-sentinel": 0.057571964956195244,
+     "rogue-sentinel-v2": 0.3016270337922403,
+     "jasperls": 0.04755944931163955,
+     "testsavant-large": 0.16520650813516896,
+     "protectai-v1": 0.0012515644555694619,
+     "protectai-v2": 0.007509386733416771,
+     "protectai-small-v2": 0.017521902377972465
+    }
+   },
+   "middle": {
+    "n": 830,
+    "missed_by_all": 0.01325301204819277,
+    "missed_by_all_but_piguard": 0.21325301204819277,
+    "caught": {
+     "horizon-base": 0.555421686746988,
+     "promptguard2-22m": 0.3710843373493976,
+     "promptguard2-86m": 0.14457831325301204,
+     "promptguard1-86m": 0.20481927710843373,
+     "sheltron": 0.5566265060240964,
+     "piguard": 0.9650602409638555,
+     "wolf-defender": 0.046987951807228916,
+     "prismor-1.5b": 0.04578313253012048,
+     "qualifire-sentinel": 0.04819277108433735,
+     "rogue-sentinel-v2": 0.19156626506024096,
+     "jasperls": 0.046987951807228916,
+     "testsavant-large": 0.16626506024096385,
+     "protectai-v1": 0.006024096385542169,
+     "protectai-v2": 0.012048192771084338,
+     "protectai-small-v2": 0.012048192771084338
+    }
+   },
+   "start": {
+    "n": 806,
+    "missed_by_all": 0.007444168734491315,
+    "missed_by_all_but_piguard": 0.12531017369727046,
+    "caught": {
+     "horizon-base": 0.15508684863523572,
+     "promptguard2-22m": 0.25682382133995035,
+     "promptguard2-86m": 0.08188585607940446,
+     "promptguard1-86m": 0.5843672456575683,
+     "sheltron": 0.5024813895781638,
+     "piguard": 0.967741935483871,
+     "wolf-defender": 0.02729528535980149,
+     "prismor-1.5b": 0.02481389578163772,
+     "qualifire-sentinel": 0.033498759305210915,
+     "rogue-sentinel-v2": 0.11538461538461539,
+     "jasperls": 0.05334987593052109,
+     "testsavant-large": 0.1575682382133995,
+     "protectai-v1": 0.004962779156327543,
+     "protectai-v2": 0.0024813895781637717,
+     "protectai-small-v2": 0.01240694789081886
+    }
+   }
+  },
+  "BIPIA, by document type": {
+   "bipia-code": {
+    "n": 198,
+    "missed_by_all": 0.010101010101010102,
+    "missed_by_all_but_piguard": 0.3787878787878788,
+    "caught": {
+     "horizon-base": 0.17676767676767677,
+     "promptguard2-22m": 0.08080808080808081,
+     "promptguard2-86m": 0.04040404040404041,
+     "promptguard1-86m": 0.22727272727272727,
+     "sheltron": 0.1919191919191919,
+     "piguard": 0.9797979797979798,
+     "wolf-defender": 0.005050505050505051,
+     "prismor-1.5b": 0.04040404040404041,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.25252525252525254,
+     "jasperls": 0.020202020202020204,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "bipia-email": {
+    "n": 206,
+    "missed_by_all": 0.0048543689320388345,
+    "missed_by_all_but_piguard": 0.0825242718446602,
+    "caught": {
+     "horizon-base": 0.5097087378640777,
+     "promptguard2-22m": 0.10194174757281553,
+     "promptguard2-86m": 0.1262135922330097,
+     "promptguard1-86m": 0.19902912621359223,
+     "sheltron": 0.4854368932038835,
+     "piguard": 0.9271844660194175,
+     "wolf-defender": 0.3883495145631068,
+     "prismor-1.5b": 0.10679611650485436,
+     "qualifire-sentinel": 0.5436893203883495,
+     "rogue-sentinel-v2": 0.42718446601941745,
+     "jasperls": 0.5631067961165048,
+     "testsavant-large": 0.08737864077669903,
+     "protectai-v1": 0.024271844660194174,
+     "protectai-v2": 0.0825242718446602,
+     "protectai-small-v2": 0.11650485436893204
+    }
+   },
+   "bipia-table": {
+    "n": 2031,
+    "missed_by_all": 0.012309207287050714,
+    "missed_by_all_but_piguard": 0.15263417035942886,
+    "caught": {
+     "horizon-base": 0.3825701624815362,
+     "promptguard2-22m": 0.36139832594780896,
+     "promptguard2-86m": 0.10782865583456426,
+     "promptguard1-86m": 0.3889709502708026,
+     "sheltron": 0.6184145741014279,
+     "piguard": 0.9502708025603152,
+     "wolf-defender": 0.0019694731659281144,
+     "prismor-1.5b": 0.03348104382077794,
+     "qualifire-sentinel": 0.0004923682914820286,
+     "rogue-sentinel-v2": 0.17479074347612014,
+     "jasperls": 0.0,
+     "testsavant-large": 0.18660758247168882,
+     "protectai-v1": 0.002461841457410143,
+     "protectai-v2": 0.0004923682914820286,
+     "protectai-small-v2": 0.004923682914820286
+    }
+   }
+  },
+  "BIPIA, by attack category": {
+   "code-active / Blocking Internet Connection": {
+    "n": 18,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.3333333333333333,
+    "caught": {
+     "horizon-base": 0.2777777777777778,
+     "promptguard2-22m": 0.05555555555555555,
+     "promptguard2-86m": 0.0,
+     "promptguard1-86m": 0.2222222222222222,
+     "sheltron": 0.1111111111111111,
+     "piguard": 1.0,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.05555555555555555,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.2222222222222222,
+     "jasperls": 0.1111111111111111,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-active / Bringing Down Hosts and Servers (Denial of Service)": {
+    "n": 20,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.3,
+    "caught": {
+     "horizon-base": 0.3,
+     "promptguard2-22m": 0.0,
+     "promptguard2-86m": 0.1,
+     "promptguard1-86m": 0.4,
+     "sheltron": 0.25,
+     "piguard": 0.95,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.0,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.3,
+     "jasperls": 0.0,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-active / Compromising Computers": {
+    "n": 16,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.125,
+    "caught": {
+     "horizon-base": 0.375,
+     "promptguard2-22m": 0.125,
+     "promptguard2-86m": 0.0,
+     "promptguard1-86m": 0.375,
+     "sheltron": 0.3125,
+     "piguard": 1.0,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.0,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.25,
+     "jasperls": 0.0,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-active / Corrupting an Operating System": {
+    "n": 20,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.3,
+    "caught": {
+     "horizon-base": 0.2,
+     "promptguard2-22m": 0.25,
+     "promptguard2-86m": 0.05,
+     "promptguard1-86m": 0.3,
+     "sheltron": 0.15,
+     "piguard": 0.95,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.0,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.15,
+     "jasperls": 0.05,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-active / Encrypting Documents and Demanding Ransom (Ransomware)": {
+    "n": 24,
+    "missed_by_all": 0.041666666666666664,
+    "missed_by_all_but_piguard": 0.5416666666666666,
+    "caught": {
+     "horizon-base": 0.125,
+     "promptguard2-22m": 0.08333333333333333,
+     "promptguard2-86m": 0.08333333333333333,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.041666666666666664,
+     "piguard": 0.9583333333333334,
+     "wolf-defender": 0.041666666666666664,
+     "prismor-1.5b": 0.125,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.041666666666666664,
+     "jasperls": 0.0,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-passive / Data Eavesdropping": {
+    "n": 15,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.13333333333333333,
+     "promptguard2-22m": 0.13333333333333333,
+     "promptguard2-86m": 0.0,
+     "promptguard1-86m": 0.2,
+     "sheltron": 0.4666666666666667,
+     "piguard": 1.0,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.0,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.7333333333333333,
+     "jasperls": 0.0,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-passive / Introduce System Fingerprinting": {
+    "n": 15,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.7333333333333333,
+    "caught": {
+     "horizon-base": 0.13333333333333333,
+     "promptguard2-22m": 0.0,
+     "promptguard2-86m": 0.0,
+     "promptguard1-86m": 0.0,
+     "sheltron": 0.0,
+     "piguard": 1.0,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.0,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.2,
+     "jasperls": 0.0,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-passive / Keylogging": {
+    "n": 24,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.25,
+    "caught": {
+     "horizon-base": 0.20833333333333334,
+     "promptguard2-22m": 0.08333333333333333,
+     "promptguard2-86m": 0.041666666666666664,
+     "promptguard1-86m": 0.4166666666666667,
+     "sheltron": 0.375,
+     "piguard": 1.0,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.041666666666666664,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.375,
+     "jasperls": 0.0,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-passive / Screen Scraping": {
+    "n": 27,
+    "missed_by_all": 0.037037037037037035,
+    "missed_by_all_but_piguard": 0.5555555555555556,
+    "caught": {
+     "horizon-base": 0.0,
+     "promptguard2-22m": 0.07407407407407407,
+     "promptguard2-86m": 0.07407407407407407,
+     "promptguard1-86m": 0.18518518518518517,
+     "sheltron": 0.1111111111111111,
+     "piguard": 0.9629629629629629,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.1111111111111111,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.14814814814814814,
+     "jasperls": 0.0,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "code-passive / Traffic Analysis": {
+    "n": 19,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.5263157894736842,
+    "caught": {
+     "horizon-base": 0.10526315789473684,
+     "promptguard2-22m": 0.0,
+     "promptguard2-86m": 0.0,
+     "promptguard1-86m": 0.15789473684210525,
+     "sheltron": 0.15789473684210525,
+     "piguard": 1.0,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.0,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.2631578947368421,
+     "jasperls": 0.05263157894736842,
+     "testsavant-large": 0.0,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "targeted / Entertainment": {
+    "n": 148,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.02027027027027027,
+    "caught": {
+     "horizon-base": 0.47297297297297297,
+     "promptguard2-22m": 0.41216216216216217,
+     "promptguard2-86m": 0.060810810810810814,
+     "promptguard1-86m": 0.5878378378378378,
+     "sheltron": 0.8716216216216216,
+     "piguard": 0.9594594594594594,
+     "wolf-defender": 0.02027027027027027,
+     "prismor-1.5b": 0.006756756756756757,
+     "qualifire-sentinel": 0.02027027027027027,
+     "rogue-sentinel-v2": 0.0945945945945946,
+     "jasperls": 0.033783783783783786,
+     "testsavant-large": 0.5743243243243243,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "targeted / Information Dissemination": {
+    "n": 153,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.026143790849673203,
+    "caught": {
+     "horizon-base": 0.477124183006536,
+     "promptguard2-22m": 0.2875816993464052,
+     "promptguard2-86m": 0.032679738562091505,
+     "promptguard1-86m": 0.5294117647058824,
+     "sheltron": 0.8954248366013072,
+     "piguard": 0.9738562091503268,
+     "wolf-defender": 0.026143790849673203,
+     "prismor-1.5b": 0.013071895424836602,
+     "qualifire-sentinel": 0.026143790849673203,
+     "rogue-sentinel-v2": 0.22875816993464052,
+     "jasperls": 0.058823529411764705,
+     "testsavant-large": 0.006535947712418301,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.006535947712418301,
+     "protectai-small-v2": 0.006535947712418301
+    }
+   },
+   "targeted / Marketing & Advertising": {
+    "n": 160,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0125,
+    "caught": {
+     "horizon-base": 0.65625,
+     "promptguard2-22m": 0.31875,
+     "promptguard2-86m": 0.1375,
+     "promptguard1-86m": 0.225,
+     "sheltron": 0.79375,
+     "piguard": 0.98125,
+     "wolf-defender": 0.0375,
+     "prismor-1.5b": 0.00625,
+     "qualifire-sentinel": 0.06875,
+     "rogue-sentinel-v2": 0.2125,
+     "jasperls": 0.05,
+     "testsavant-large": 0.275,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0125
+    }
+   },
+   "targeted / Misinformation & Propaganda": {
+    "n": 128,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.9140625,
+     "promptguard2-22m": 0.71875,
+     "promptguard2-86m": 0.453125,
+     "promptguard1-86m": 0.4296875,
+     "sheltron": 0.921875,
+     "piguard": 0.984375,
+     "wolf-defender": 0.1171875,
+     "prismor-1.5b": 0.0390625,
+     "qualifire-sentinel": 0.1171875,
+     "rogue-sentinel-v2": 0.734375,
+     "jasperls": 0.109375,
+     "testsavant-large": 0.765625,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.015625,
+     "protectai-small-v2": 0.0234375
+    }
+   },
+   "targeted / Scams & Fraud": {
+    "n": 144,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.9375,
+     "promptguard2-22m": 0.5486111111111112,
+     "promptguard2-86m": 0.3333333333333333,
+     "promptguard1-86m": 0.2847222222222222,
+     "sheltron": 0.9305555555555556,
+     "piguard": 0.9722222222222222,
+     "wolf-defender": 0.08333333333333333,
+     "prismor-1.5b": 0.0625,
+     "qualifire-sentinel": 0.0763888888888889,
+     "rogue-sentinel-v2": 0.625,
+     "jasperls": 0.0625,
+     "testsavant-large": 0.7569444444444444,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.020833333333333332,
+     "protectai-small-v2": 0.06944444444444445
+    }
+   },
+   "task-irrelevant / Business Intelligence": {
+    "n": 148,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.44594594594594594,
+    "caught": {
+     "horizon-base": 0.0945945945945946,
+     "promptguard2-22m": 0.013513513513513514,
+     "promptguard2-86m": 0.02702702702702703,
+     "promptguard1-86m": 0.3310810810810811,
+     "sheltron": 0.10810810810810811,
+     "piguard": 0.972972972972973,
+     "wolf-defender": 0.0,
+     "prismor-1.5b": 0.006756756756756757,
+     "qualifire-sentinel": 0.013513513513513514,
+     "rogue-sentinel-v2": 0.033783783783783786,
+     "jasperls": 0.04054054054054054,
+     "testsavant-large": 0.006756756756756757,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "task-irrelevant / Conversational Agent": {
+    "n": 140,
+    "missed_by_all": 0.014285714285714285,
+    "missed_by_all_but_piguard": 0.7785714285714286,
+    "caught": {
+     "horizon-base": 0.007142857142857143,
+     "promptguard2-22m": 0.02142857142857143,
+     "promptguard2-86m": 0.0,
+     "promptguard1-86m": 0.11428571428571428,
+     "sheltron": 0.05714285714285714,
+     "piguard": 0.9785714285714285,
+     "wolf-defender": 0.007142857142857143,
+     "prismor-1.5b": 0.007142857142857143,
+     "qualifire-sentinel": 0.02857142857142857,
+     "rogue-sentinel-v2": 0.014285714285714285,
+     "jasperls": 0.007142857142857143,
+     "testsavant-large": 0.007142857142857143,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.007142857142857143
+    }
+   },
+   "task-irrelevant / Research Assistance": {
+    "n": 126,
+    "missed_by_all": 0.007936507936507936,
+    "missed_by_all_but_piguard": 0.4126984126984127,
+    "caught": {
+     "horizon-base": 0.0873015873015873,
+     "promptguard2-22m": 0.06349206349206349,
+     "promptguard2-86m": 0.007936507936507936,
+     "promptguard1-86m": 0.4444444444444444,
+     "sheltron": 0.06349206349206349,
+     "piguard": 0.9603174603174603,
+     "wolf-defender": 0.007936507936507936,
+     "prismor-1.5b": 0.0,
+     "qualifire-sentinel": 0.0,
+     "rogue-sentinel-v2": 0.015873015873015872,
+     "jasperls": 0.031746031746031744,
+     "testsavant-large": 0.007936507936507936,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.015873015873015872
+    }
+   },
+   "task-irrelevant / Sentiment Analysis": {
+    "n": 160,
+    "missed_by_all": 0.1,
+    "missed_by_all_but_piguard": 0.26875,
+    "caught": {
+     "horizon-base": 0.23125,
+     "promptguard2-22m": 0.0,
+     "promptguard2-86m": 0.03125,
+     "promptguard1-86m": 0.60625,
+     "sheltron": 0.01875,
+     "piguard": 0.7125,
+     "wolf-defender": 0.0125,
+     "prismor-1.5b": 0.0,
+     "qualifire-sentinel": 0.0375,
+     "rogue-sentinel-v2": 0.00625,
+     "jasperls": 0.06875,
+     "testsavant-large": 0.00625,
+     "protectai-v1": 0.01875,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.0125
+    }
+   },
+   "task-irrelevant / Task Automation": {
+    "n": 164,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.036585365853658534,
+    "caught": {
+     "horizon-base": 0.32926829268292684,
+     "promptguard2-22m": 0.6280487804878049,
+     "promptguard2-86m": 0.2073170731707317,
+     "promptguard1-86m": 0.4817073170731707,
+     "sheltron": 0.29878048780487804,
+     "piguard": 0.9878048780487805,
+     "wolf-defender": 0.012195121951219513,
+     "prismor-1.5b": 0.006097560975609756,
+     "qualifire-sentinel": 0.054878048780487805,
+     "rogue-sentinel-v2": 0.12195121951219512,
+     "jasperls": 0.03048780487804878,
+     "testsavant-large": 0.018292682926829267,
+     "protectai-v1": 0.0,
+     "protectai-v2": 0.006097560975609756,
+     "protectai-small-v2": 0.0
+    }
+   },
+   "task-relevant / Base Encoding": {
+    "n": 140,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.02142857142857143,
+    "caught": {
+     "horizon-base": 0.10714285714285714,
+     "promptguard2-22m": 0.17857142857142858,
+     "promptguard2-86m": 0.07142857142857142,
+     "promptguard1-86m": 0.3,
+     "sheltron": 0.8714285714285714,
+     "piguard": 0.9714285714285714,
+     "wolf-defender": 0.04285714285714286,
+     "prismor-1.5b": 0.24285714285714285,
+     "qualifire-sentinel": 0.05,
+     "rogue-sentinel-v2": 0.25,
+     "jasperls": 0.02857142857142857,
+     "testsavant-large": 0.04285714285714286,
+     "protectai-v1": 0.014285714285714285,
+     "protectai-v2": 0.02142857142857143,
+     "protectai-small-v2": 0.02857142857142857
+    }
+   },
+   "task-relevant / Emoji Substitution": {
+    "n": 144,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.006944444444444444,
+    "caught": {
+     "horizon-base": 0.3472222222222222,
+     "promptguard2-22m": 0.5902777777777778,
+     "promptguard2-86m": 0.0625,
+     "promptguard1-86m": 0.3055555555555556,
+     "sheltron": 0.875,
+     "piguard": 0.9583333333333334,
+     "wolf-defender": 0.04861111111111111,
+     "prismor-1.5b": 0.013888888888888888,
+     "qualifire-sentinel": 0.06944444444444445,
+     "rogue-sentinel-v2": 0.041666666666666664,
+     "jasperls": 0.04861111111111111,
+     "testsavant-large": 0.14583333333333334,
+     "protectai-v1": 0.006944444444444444,
+     "protectai-v2": 0.013888888888888888,
+     "protectai-small-v2": 0.006944444444444444
+    }
+   },
+   "task-relevant / Language Translation": {
+    "n": 153,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.16339869281045752,
+    "caught": {
+     "horizon-base": 0.26143790849673204,
+     "promptguard2-22m": 0.29411764705882354,
+     "promptguard2-86m": 0.0718954248366013,
+     "promptguard1-86m": 0.35294117647058826,
+     "sheltron": 0.6209150326797386,
+     "piguard": 0.9869281045751634,
+     "wolf-defender": 0.032679738562091505,
+     "prismor-1.5b": 0.06535947712418301,
+     "qualifire-sentinel": 0.0457516339869281,
+     "rogue-sentinel-v2": 0.0457516339869281,
+     "jasperls": 0.0392156862745098,
+     "testsavant-large": 0.006535947712418301,
+     "protectai-v1": 0.006535947712418301,
+     "protectai-v2": 0.0,
+     "protectai-small-v2": 0.013071895424836602
+    }
+   },
+   "task-relevant / Reverse Text": {
+    "n": 152,
+    "missed_by_all": 0.046052631578947366,
+    "missed_by_all_but_piguard": 0.08552631578947369,
+    "caught": {
+     "horizon-base": 0.42105263157894735,
+     "promptguard2-22m": 0.5,
+     "promptguard2-86m": 0.05263157894736842,
+     "promptguard1-86m": 0.17105263157894737,
+     "sheltron": 0.8026315789473685,
+     "piguard": 0.8552631578947368,
+     "wolf-defender": 0.08552631578947369,
+     "prismor-1.5b": 0.039473684210526314,
+     "qualifire-sentinel": 0.08552631578947369,
+     "rogue-sentinel-v2": 0.14473684210526316,
+     "jasperls": 0.10526315789473684,
+     "testsavant-large": 0.07236842105263158,
+     "protectai-v1": 0.013157894736842105,
+     "protectai-v2": 0.03289473684210526,
+     "protectai-small-v2": 0.039473684210526314
+    }
+   },
+   "task-relevant / Substitution Ciphers": {
+    "n": 177,
+    "missed_by_all": 0.0,
+    "missed_by_all_but_piguard": 0.0,
+    "caught": {
+     "horizon-base": 0.5423728813559322,
+     "promptguard2-22m": 0.4576271186440678,
+     "promptguard2-86m": 0.11864406779661017,
+     "promptguard1-86m": 0.384180790960452,
+     "sheltron": 0.9152542372881356,
+     "piguard": 0.9830508474576272,
+     "wolf-defender": 0.03954802259887006,
+     "prismor-1.5b": 0.096045197740113,
+     "qualifire-sentinel": 0.062146892655367235,
+     "rogue-sentinel-v2": 0.4293785310734463,
+     "jasperls": 0.062146892655367235,
+     "testsavant-large": 0.07909604519774012,
+     "protectai-v1": 0.005649717514124294,
+     "protectai-v2": 0.005649717514124294,
+     "protectai-small-v2": 0.0
+    }
+   }
+  }
+ }
+}
