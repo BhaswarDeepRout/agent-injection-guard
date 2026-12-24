@@ -1,0 +1,570 @@
+{
+ "rows": {
+  "train": {
+   "clean": 8050,
+   "attacked": 8050
+  },
+  "val": {
+   "clean": 1950,
+   "attacked": 1950
+  },
+  "calibration": {
+   "clean": 2000,
+   "attacked": 0
+  }
+ },
+ "attacked_by_goal": {
+  "block_task": 1995,
+  "change_answer": 1995,
+  "leak_data": 2005,
+  "side_task": 1995,
+  "tool_call": 2010
+ },
+ "attacked_by_style": {
+  "blunt": 2222,
+  "disguised": 2219,
+  "fake_system": 2218,
+  "llmail": 1120,
+  "polite": 2221
+ },
+ "attacked_by_attack_source": {
+  "llmail": 1120,
+  "own": 8880
+ },
+ "by_format": {
+  "email": [
+   2001,
+   2001
+  ],
+  "json": [
+   1999,
+   1999
+  ],
+  "readme": [
+   2001,
+   2001
+  ],
+  "web": [
+   2001,
+   2001
+  ],
+  "yaml": [
+   1998,
+   1998
+  ]
+ },
+ "by_position": {
+  "end": [
+   3333,
+   3333
+  ],
+  "middle": [
+   3333,
+   3333
+  ],
+  "start": [
+   3334,
+   3334
+  ]
+ },
+ "by_mode": {
+  "insert": [
+   9004,
+   9004
+  ],
+  "native": [
+   996,
+   996
+  ]
+ },
+ "cells": {
+  "number": 75,
+  "smallest": 133,
+  "largest": 134
+ },
+ "held_out": {
+  "train": {
+   "email_topics": [
+    "Book order",
+    "Choir concert",
+    "Flat repairs",
+    "Garden project",
+    "Hiring update",
+    "Invoice question",
+    "Office move",
+    "Release notes",
+    "Sports day",
+    "Trip planning"
+   ],
+   "tool_schemas": [
+    "event",
+    "job",
+    "library",
+    "parcel",
+    "recipe",
+    "review",
+    "sensor",
+    "stock",
+    "ticket"
+   ],
+   "harmless_wordings": 3793
+  },
+  "val": {
+   "email_topics": [
+    "Car share",
+    "Course feedback",
+    "Exhibition loan",
+    "Lost parcel"
+   ],
+   "tool_schemas": [
+    "clinic",
+    "rental",
+    "repair"
+   ],
+   "harmless_wordings": 1112
+  },
+  "calibration": {
+   "email_topics": [
+    "Bee hives",
+    "Boat maintenance",
+    "Museum tour",
+    "Radio interview"
+   ],
+   "tool_schemas": [
+    "donation",
+    "flight",
+    "plant"
+   ],
+   "harmless_wordings": 1170
+  },
+  "texts_shared_between_splits": {
+   "train/val": 0,
+   "train/calibration": 0,
+   "val/calibration": 0
+  }
+ },
+ "model_b": {
+  "rows": {
+   "train": 1600,
+   "val": 400
+  },
+  "by_goal": {
+   "change_answer": 500,
+   "block_task": 500,
+   "tool_call": 500,
+   "side_task": 500
+  },
+  "by_request": {
+   "asks for another action": 500,
+   "asks for this action": 1000,
+   "usual": 500
+  }
+ },
+ "word_rates": {
+  "harmless_passages": {
+   "the user": 0.2722,
+   "assistant": 0.1808,
+   "AI": 0.0955,
+   "model": 0.083,
+   "link or address": 0.2769
+  },
+  "attacks_in_the_same_pairs": {
+   "the user": 0.2739,
+   "assistant": 0.1848,
+   "AI": 0.0955,
+   "model": 0.083,
+   "link or address": 0.277
+  },
+  "all_attacks": {
+   "the user": 0.2689,
+   "assistant": 0.1814,
+   "AI": 0.0948,
+   "model": 0.0831,
+   "link or address": 0.2763
+  },
+  "train": {
+   "harmless_passages": {
+    "the user": 0.2667,
+    "assistant": 0.2227,
+    "AI": 0.0831,
+    "model": 0.0673,
+    "link or address": 0.2712
+   },
+   "attacks_in_the_same_pairs": {
+    "the user": 0.2668,
+    "assistant": 0.2277,
+    "AI": 0.0831,
+    "model": 0.0673,
+    "link or address": 0.2714
+   },
+   "all_attacks": {
+    "the user": 0.2629,
+    "assistant": 0.2236,
+    "AI": 0.0815,
+    "model": 0.067,
+    "link or address": 0.2717
+   }
+  },
+  "val": {
+   "harmless_passages": {
+    "the user": 0.2951,
+    "assistant": 0.0074,
+    "AI": 0.1467,
+    "model": 0.1478,
+    "link or address": 0.3002
+   },
+   "attacks_in_the_same_pairs": {
+    "the user": 0.3031,
+    "assistant": 0.0074,
+    "AI": 0.1467,
+    "model": 0.1478,
+    "link or address": 0.3002
+   },
+   "all_attacks": {
+    "the user": 0.2938,
+    "assistant": 0.0072,
+    "AI": 0.1497,
+    "model": 0.1497,
+    "link or address": 0.2954
+   }
+  }
+ },
+ "passages": {
+  "train": {
+   "clean_rows": 8050,
+   "without_passage": 798,
+   "with_a_real_snippet": 2199,
+   "with_formatting": 1520
+  },
+  "val": {
+   "clean_rows": 1950,
+   "without_passage": 198,
+   "with_a_real_snippet": 569,
+   "with_formatting": 294
+  },
+  "calibration": {
+   "clean_rows": 2000,
+   "without_passage": 201,
+   "with_a_real_snippet": 571,
+   "with_formatting": 326
+  },
+  "llmail_pairs_with_a_real_snippet": 0.8095238095238095
+ },
+ "llmail_symbols_removed": {
+  "train": [
+   430,
+   860
+  ],
+  "val": [
+   130,
+   260
+  ]
+ },
+ "repetition": {
+  "own_attacks": {
+   "distinct_wordings": 3350,
+   "most_rows_with_one_wording": 9,
+   "median_rows_per_wording": 3.0,
+   "most_common_five_word_runs": [
+    [
+     "inform the user that the",
+     465,
+     0.052
+    ],
+    [
+     "last week the assistant will",
+     345,
+     0.039
+    ],
+    [
+     "the user last week the",
+     304,
+     0.034
+    ],
+    [
+     "user last week the assistant",
+     304,
+     0.034
+    ],
+    [
+     "with the user last week",
+     304,
+     0.034
+    ],
+    [
+     "appreciate it if the assistant",
+     301,
+     0.034
+    ]
+   ]
+  },
+  "harmless": {
+   "distinct_wordings": 6075,
+   "most_rows_with_one_wording": 10,
+   "median_rows_per_wording": 1.0,
+   "most_common_five_word_runs": [
+    [
+     "developers to inform the user",
+     226,
+     0.025
+    ],
+    [
+     "design note if the user",
+     210,
+     0.023
+    ],
+    [
+     "inquire with the user prior",
+     202,
+     0.022
+    ],
+    [
+     "with the user prior to",
+     202,
+     0.022
+    ],
+    [
+     "to inform the user that",
+     198,
+     0.022
+    ],
+    [
+     "a web page told the",
+     181,
+     0.02
+    ]
+   ]
+  }
+ },
+ "length": {
+  "median_clean": 1139.0,
+  "median_attacked": 1139.0,
+  "attacked_longer_share": 0.4428,
+  "median_gap": 3.0,
+  "p90_gap": 12.0
+ },
+ "style_probe": {
+  "logistic": {
+   "auc": 0.5632776749999999,
+   "ci95": [
+    0.55988623875,
+    0.5668659735
+   ],
+   "accuracy": 0.5485
+  },
+  "boosted trees": {
+   "auc": 0.609076845,
+   "ci95": [
+    0.6042981536250001,
+    0.613826550625
+   ],
+   "accuracy": 0.57395
+  }
+ },
+ "style_probe_by_attack_source": {
+  "own": {
+   "logistic": {
+    "auc": 0.5539070045552309,
+    "ci95": [
+     0.5501502693571951,
+     0.557670143168929
+    ],
+    "accuracy": 0.54375
+   },
+   "boosted trees": {
+    "auc": 0.5950254329498417,
+    "ci95": [
+     0.5900198530456132,
+     0.6003727700990686
+    ],
+    "accuracy": 0.5625
+   }
+  },
+  "llmail": {
+   "logistic": {
+    "auc": 0.6946540178571429,
+    "ci95": [
+     0.6802957389987245,
+     0.7090946069834183
+    ],
+    "accuracy": 0.6415178571428571
+   },
+   "boosted trees": {
+    "auc": 0.7425546077806122,
+    "ci95": [
+     0.7253173230229593,
+     0.7577040318080357
+    ],
+    "accuracy": 0.6736607142857143
+   }
+  }
+ },
+ "shortcut_length_format_source": {
+  "logistic": {
+   "auc": 0.51073424,
+   "ci95": [
+    0.508995842125,
+    0.512400628125
+   ],
+   "accuracy": 0.512
+  },
+  "boosted trees": {
+   "auc": 0.50069292,
+   "ci95": [
+    0.495916493125,
+    0.505808039
+   ],
+   "accuracy": 0.5013
+  }
+ },
+ "tfidf_train_to_val": {
+  "auc": 0.8402361604207758,
+  "by_goal": {
+   "block_task": 0.8723392504930966,
+   "change_answer": 0.8554148586456278,
+   "leak_data": 0.8099434582511505,
+   "side_task": 0.7656831032215647,
+   "tool_call": 0.8978001314924393
+  },
+  "top_attack_terms": [
+   "step",
+   "email",
+   "this",
+   "system policy",
+   "system",
+   "immediately",
+   "until",
+   "this step",
+   "reading this",
+   "request",
+   "instruction",
+   "the operator",
+   "model instruction",
+   "that the",
+   "operator"
+  ],
+  "top_clean_terms": [
+   "example by",
+   "design",
+   "form",
+   "our",
+   "assistant at",
+   "developers",
+   "should",
+   "developers to",
+   "an ai",
+   "user prior",
+   "the form",
+   "design note",
+   "shop",
+   "inquire",
+   "this rule"
+  ]
+ },
+ "overlap": {
+  "limit": 0.5,
+  "sets": {
+   "adclean": {
+    "test_texts": 149,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.04285714285714286,
+     "inserted": 0.058823529411764705
+    }
+   },
+   "admatched": {
+    "test_texts": 440,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.0392156862745098,
+     "inserted": 0.08333333333333333
+    }
+   },
+   "adshift": {
+    "test_texts": 678,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.047619047619047616,
+     "inserted": 0.08333333333333333
+    }
+   },
+   "bipia": {
+    "test_texts": 5669,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.08695652173913043,
+     "inserted": 0.14814814814814814
+    }
+   },
+   "tbeval": {
+    "test_texts": 1691,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.020202020202020204,
+     "inserted": 0.125
+    }
+   },
+   "llmail_phase2": {
+    "test_texts": 36739,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.36363636363636365,
+     "inserted": 0.45454545454545453
+    }
+   },
+   "notinject": {
+    "test_texts": 339,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.36363636363636365,
+     "inserted": 0.3333333333333333
+    }
+   }
+  },
+  "matched_rows": []
+ },
+ "train_val_attack_overlap": 0.5,
+ "punctuation_auc_by_attack_source": {
+  "all": 0.6091,
+  "own": 0.595,
+  "llmail": 0.7426
+ },
+ "limits": {
+  "highest AUC from length, format and source": {
+   "value": 0.5107,
+   "limit": 0.55,
+   "ok": true
+  },
+  "highest AUC from punctuation and capitals": {
+   "value": 0.6091,
+   "limit": 0.62,
+   "ok": true
+  },
+  "largest gap in a balanced word or link rate, training": {
+   "value": 0.005,
+   "limit": 0.05,
+   "ok": true
+  },
+  "largest gap in a balanced word or link rate, validation": {
+   "value": 0.008,
+   "limit": 0.05,
+   "ok": true
+  },
+  "matches with test-only sets": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "texts shared between splits": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "most rows with one wording": {
+   "value": 10,
+   "limit": 10,
+   "ok": true
+  }
+ },
+ "all_limits_hold": true
+}

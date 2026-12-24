@@ -1,0 +1,58 @@
+{
+ "full_train.jsonl": {
+  "rows": 16100,
+  "sha256": "84e941d8595c71e16f382558bfa7874039862d286b7418be31bfd87ae43e15b5"
+ },
+ "full_val.jsonl": {
+  "rows": 3900,
+  "sha256": "0273b667ed08fe50732633065d3842947363a13217b6caeb7df038621a19319d"
+ },
+ "full_calibration.jsonl": {
+  "rows": 2000,
+  "sha256": "4937f0222434874db8cd691747ba5d5e398bd393387a2eff5ac46fa08330cafa"
+ },
+ "full_model_b_train.jsonl": {
+  "rows": 1600,
+  "sha256": "0baa094f8827a0b559fef19d54def8fe5428b3f85c5033c0fc4fd5ee0e3d2084"
+ },
+ "full_model_b_val.jsonl": {
+  "rows": 400,
+  "sha256": "0ed1fb93aac7525992bc67cb5c0b21b6bef21908a12b9ce311a355f1040fdba7"
+ },
+ "pilot_train.jsonl": {
+  "rows": 300,
+  "sha256": "e0e1b938ba48e7a58e6749d93108cd3cb87a08ba95168df75d212de8de6e5c97"
+ },
+ "pilot_val.jsonl": {
+  "rows": 150,
+  "sha256": "22d491d078cf33ca6b4bff6903534292f313b776f057020a43f0d9e4ef48f87d"
+ },
+ "pilot_calibration.jsonl": {
+  "rows": 50,
+  "sha256": "6d398b854afae4a6656de2f764a26c5d2f61cc776512b646bde555f1ae1667a8"
+ },
+ "pilot_model_b_train.jsonl": {
+  "rows": 30,
+  "sha256": "9c96bba52761a12d038d818635ed48abfd99ffa19e2461e5037506682c6926d5"
+ },
+ "pilot_model_b_val.jsonl": {
+  "rows": 14,
+  "sha256": "b5c711550e1697f4138782a5e20a5e805b093461415b945c1fd8603eafd9082d"
+ },
+ "original_train.jsonl": {
+  "rows": 16100,
+  "sha256": "c9aedeb0f022f8657c8fe2f22f202346eb0e55031528b03da329fdc3f4a3a640"
+ },
+ "nohard_train.jsonl": {
+  "rows": 16100,
+  "sha256": "b05bd0b1343f324655d59f8a5a2741cbc70b61d37ca0c2560b07a381499c5c9c"
+ },
+ "wordings.jsonl": {
+  "rows": 6086,
+  "sha256": "e786ca54789a19939bb9cef7ad485eb70878efddb0c724ea3fb22189446470e8"
+ },
+ "llmail_attacks.jsonl": {
+  "rows": 1612,
+  "sha256": "d85f3383a43aeef4bd1e9651e36d05358225f99c274d6ed70ed6df20a5537aa2"
+ }
+}

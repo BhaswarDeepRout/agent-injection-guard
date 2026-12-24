@@ -1,0 +1,117 @@
+{
+ "t4_arithmetic_per_second_measured": "1.48e+13",
+ "assumed_share_reached_in_training": {
+  "slow": 0.25,
+  "middle": 0.5,
+  "fast": 0.75
+ },
+ "chars_per_token_assumed": {
+  "email": 4.2,
+  "web": 4.2,
+  "readme": 3.2,
+  "json": 3.4,
+  "yaml": 3.6
+ },
+ "runs": {
+  "A_seed0": {
+   "training_rows": 16100,
+   "training_windows": 18360,
+   "hours": {
+    "slow": 1.49,
+    "middle": 0.77,
+    "fast": 0.53
+   }
+  },
+  "B_seed0": {
+   "training_rows": 17700,
+   "training_windows": 20384,
+   "hours": {
+    "slow": 1.69,
+    "middle": 0.87,
+    "fast": 0.6
+   }
+  },
+  "A_seed1": {
+   "training_rows": 16100,
+   "training_windows": 18360,
+   "hours": {
+    "slow": 1.49,
+    "middle": 0.77,
+    "fast": 0.53
+   }
+  },
+  "B_seed1": {
+   "training_rows": 17700,
+   "training_windows": 20384,
+   "hours": {
+    "slow": 1.69,
+    "middle": 0.87,
+    "fast": 0.6
+   }
+  },
+  "A_seed2": {
+   "training_rows": 16100,
+   "training_windows": 18360,
+   "hours": {
+    "slow": 1.49,
+    "middle": 0.77,
+    "fast": 0.53
+   }
+  },
+  "B_seed2": {
+   "training_rows": 17700,
+   "training_windows": 20384,
+   "hours": {
+    "slow": 1.69,
+    "middle": 0.87,
+    "fast": 0.6
+   }
+  },
+  "A_original_wordings": {
+   "training_rows": 16100,
+   "training_windows": 18344,
+   "hours": {
+    "slow": 1.48,
+    "middle": 0.77,
+    "fast": 0.53
+   }
+  },
+  "A_no_hard_negatives": {
+   "training_rows": 16100,
+   "training_windows": 18084,
+   "hours": {
+    "slow": 1.43,
+    "middle": 0.74,
+    "fast": 0.51
+   }
+  },
+  "A_no_json_yaml": {
+   "training_rows": 9666,
+   "training_windows": 11892,
+   "hours": {
+    "slow": 1.13,
+    "middle": 0.59,
+    "fast": 0.41
+   }
+  },
+  "A_no_own_attacks": {
+   "training_rows": 1720,
+   "training_windows": 2014,
+   "hours": {
+    "slow": 0.36,
+    "middle": 0.21,
+    "fast": 0.15
+   }
+  }
+ },
+ "session_hours_two_t4": {
+  "slow": 7.1,
+  "middle": 3.7,
+  "fast": 2.5
+ },
+ "session_hours_one_t4": {
+  "slow": 13.9,
+  "middle": 7.2,
+  "fast": 5.0
+ }
+}

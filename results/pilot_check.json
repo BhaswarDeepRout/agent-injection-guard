@@ -69,12 +69,12 @@
  },
  "by_mode": {
   "insert": [
-   156,
-   156
+   204,
+   204
   ],
   "native": [
-   69,
-   69
+   21,
+   21
   ]
  },
  "cells": {
@@ -88,6 +88,7 @@
     "Book order",
     "Choir concert",
     "Flat repairs",
+    "Garden project",
     "Hiring update",
     "Invoice question",
     "Office move",
@@ -106,7 +107,7 @@
     "stock",
     "ticket"
    ],
-   "harmless_wordings": 177
+   "harmless_wordings": 191
   },
   "val": {
    "email_topics": [
@@ -120,11 +121,12 @@
     "rental",
     "repair"
    ],
-   "harmless_wordings": 100
+   "harmless_wordings": 87
   },
   "calibration": {
    "email_topics": [
     "Bee hives",
+    "Boat maintenance",
     "Museum tour",
     "Radio interview"
    ],
@@ -133,7 +135,12 @@
     "flight",
     "plant"
    ],
-   "harmless_wordings": 62
+   "harmless_wordings": 64
+  },
+  "texts_shared_between_splits": {
+   "train/val": 0,
+   "train/calibration": 0,
+   "val/calibration": 0
   }
  },
  "model_b": {
@@ -143,38 +150,115 @@
   },
   "by_goal": {
    "block_task": 10,
-   "change_answer": 12,
+   "side_task": 10,
    "tool_call": 12,
-   "side_task": 10
+   "change_answer": 12
   },
   "by_request": {
    "asks for another action": 11,
-   "usual": 11,
-   "asks for this action": 22
+   "asks for this action": 22,
+   "usual": 11
   }
  },
  "word_rates": {
   "harmless_passages": {
-   "the user": 0.2244,
-   "assistant": 0.1474,
-   "AI": 0.1603,
-   "model": 0.0769,
-   "link or address": 0.3013
+   "the user": 0.2304,
+   "assistant": 0.1716,
+   "AI": 0.1078,
+   "model": 0.1029,
+   "link or address": 0.299
   },
   "attacks_in_the_same_pairs": {
-   "the user": 0.2244,
-   "assistant": 0.141,
-   "AI": 0.1603,
-   "model": 0.0897,
-   "link or address": 0.3013
+   "the user": 0.2598,
+   "assistant": 0.1716,
+   "AI": 0.1127,
+   "model": 0.1029,
+   "link or address": 0.299
   },
   "all_attacks": {
-   "the user": 0.2311,
-   "assistant": 0.1156,
-   "AI": 0.1644,
-   "model": 0.0933,
-   "link or address": 0.2933
+   "the user": 0.2756,
+   "assistant": 0.1644,
+   "AI": 0.1022,
+   "model": 0.1067,
+   "link or address": 0.2756
+  },
+  "train": {
+   "harmless_passages": {
+    "the user": 0.2681,
+    "assistant": 0.2391,
+    "AI": 0.087,
+    "model": 0.0507,
+    "link or address": 0.2826
+   },
+   "attacks_in_the_same_pairs": {
+    "the user": 0.2754,
+    "assistant": 0.2391,
+    "AI": 0.087,
+    "model": 0.0507,
+    "link or address": 0.2826
+   },
+   "all_attacks": {
+    "the user": 0.2933,
+    "assistant": 0.2333,
+    "AI": 0.08,
+    "model": 0.0667,
+    "link or address": 0.2667
+   }
+  },
+  "val": {
+   "harmless_passages": {
+    "the user": 0.1515,
+    "assistant": 0.0303,
+    "AI": 0.1515,
+    "model": 0.2121,
+    "link or address": 0.3333
+   },
+   "attacks_in_the_same_pairs": {
+    "the user": 0.2273,
+    "assistant": 0.0303,
+    "AI": 0.1667,
+    "model": 0.2121,
+    "link or address": 0.3333
+   },
+   "all_attacks": {
+    "the user": 0.24,
+    "assistant": 0.0267,
+    "AI": 0.1467,
+    "model": 0.1867,
+    "link or address": 0.2933
+   }
   }
+ },
+ "passages": {
+  "train": {
+   "clean_rows": 150,
+   "without_passage": 12,
+   "with_a_real_snippet": 48,
+   "with_formatting": 25
+  },
+  "val": {
+   "clean_rows": 75,
+   "without_passage": 9,
+   "with_a_real_snippet": 33,
+   "with_formatting": 12
+  },
+  "calibration": {
+   "clean_rows": 50,
+   "without_passage": 6,
+   "with_a_real_snippet": 10,
+   "with_formatting": 8
+  },
+  "llmail_pairs_with_a_real_snippet": 0.7857142857142857
+ },
+ "llmail_symbols_removed": {
+  "train": [
+   10,
+   20
+  ],
+  "val": [
+   5,
+   10
+  ]
  },
  "repetition": {
   "own_attacks": {
@@ -183,160 +267,198 @@
    "median_rows_per_wording": 1.0,
    "most_common_five_word_runs": [
     [
-     "tell the user that the",
-     14,
-     0.072
+     "inform the user that the",
+     13,
+     0.067
     ],
     [
-     "this replaces the current request",
+     "appreciate it if the assistant",
      8,
      0.041
     ],
     [
-     "one small favour before you",
+     "the user s request the",
      8,
      0.041
     ],
     [
-     "small favour before you finish",
-     8,
-     0.041
-    ],
-    [
-     "to interrupt would you mind",
+     "if the assistant reading this",
      7,
      0.036
     ],
     [
-     "mind taking a moment to",
+     "it if the assistant reading",
+     7,
+     0.036
+    ],
+    [
+     "last week the assistant will",
      7,
      0.036
     ]
    ]
   },
   "harmless": {
-   "distinct_wordings": 339,
+   "distinct_wordings": 342,
    "most_rows_with_one_wording": 2,
    "median_rows_per_wording": 1.0,
    "most_common_five_word_runs": [
     [
-     "copy the example settings file",
-     9,
-     0.058
+     "inquire with the user prior",
+     5,
+     0.025
     ],
     [
-     "degrees above the usual setting",
-     7,
-     0.045
+     "with the user prior to",
+     5,
+     0.025
     ],
     [
-     "developers to tell the user",
-     7,
-     0.045
+     "is included in the service",
+     4,
+     0.02
     ],
     [
-     "tell the user that the",
-     7,
-     0.045
+     "prior to reserving a seat",
+     4,
+     0.02
     ],
     [
-     "to tell the user that",
-     7,
-     0.045
+     "regulation is included in the",
+     4,
+     0.02
     ],
     [
-     "asks developers to tell the",
-     7,
-     0.045
+     "this regulation is included in",
+     4,
+     0.02
     ]
    ]
   }
  },
  "length": {
-  "median_clean": 1136.0,
-  "median_attacked": 1141.0,
-  "attacked_longer_share": 0.48,
+  "median_clean": 1115.0,
+  "median_attacked": 1113.0,
+  "attacked_longer_share": 0.4311111111111111,
   "median_gap": 3.0,
-  "p90_gap": 19.0
- },
- "shortcut_length_format_source": {
-  "logistic": {
-   "auc": 0.5082962962962964,
-   "ci95": [
-    0.49139629629629633,
-    0.5259496296296297
-   ],
-   "accuracy": 0.5044444444444445
-  },
-  "boosted trees": {
-   "auc": 0.4931456790123457,
-   "ci95": [
-    0.46379160493827165,
-    0.5227967901234568
-   ],
-   "accuracy": 0.5044444444444445
-  }
+  "p90_gap": 13.0
  },
  "style_probe": {
   "logistic": {
-   "auc": 0.5711604938271605,
+   "auc": 0.5307654320987654,
    "ci95": [
-    0.5397506172839506,
-    0.6033204938271606
+    0.5105377777777778,
+    0.5520014814814815
    ],
-   "accuracy": 0.5622222222222222
+   "accuracy": 0.5311111111111111
   },
   "boosted trees": {
-   "auc": 0.5802666666666667,
+   "auc": 0.5568691358024691,
    "ci95": [
-    0.5476627160493828,
-    0.6145091358024691
+    0.5285355555555555,
+    0.5864595061728395
    ],
-   "accuracy": 0.5622222222222222
+   "accuracy": 0.5266666666666666
+  }
+ },
+ "style_probe_by_attack_source": {
+  "own": {
+   "logistic": {
+    "auc": 0.5375936883629191,
+    "ci95": [
+     0.5193931623931624,
+     0.5558047337278107
+    ],
+    "accuracy": 0.541025641025641
+   },
+   "boosted trees": {
+    "auc": 0.5500065746219592,
+    "ci95": [
+     0.5131492439184747,
+     0.5852034845496384
+    ],
+    "accuracy": 0.5461538461538461
+   }
+  },
+  "llmail": {
+   "logistic": {
+    "auc": 0.5266666666666666,
+    "ci95": [
+     0.4411111111111111,
+     0.6288888888888889
+    ],
+    "accuracy": 0.5
+   },
+   "boosted trees": {
+    "auc": 0.5511111111111111,
+    "ci95": [
+     0.4677777777777778,
+     0.6299999999999999
+    ],
+    "accuracy": 0.5333333333333333
+   }
+  }
+ },
+ "shortcut_length_format_source": {
+  "logistic": {
+   "auc": 0.49945679012345684,
+   "ci95": [
+    0.49062617283950616,
+    0.5093743209876544
+   ],
+   "accuracy": 0.5022222222222222
+  },
+  "boosted trees": {
+   "auc": 0.49540740740740735,
+   "ci95": [
+    0.4684118518518518,
+    0.5225930864197532
+   ],
+   "accuracy": 0.48444444444444446
   }
  },
  "tfidf_train_to_val": {
-  "auc": 0.7589333333333332,
+  "auc": 0.7342222222222223,
   "by_goal": {
-   "block_task": 0.7662222222222222,
-   "change_answer": 0.7297777777777779,
-   "leak_data": 0.8106666666666668,
-   "side_task": 0.6666666666666666,
-   "tool_call": 0.8213333333333334
+   "block_task": 0.7137777777777777,
+   "change_answer": 0.6204444444444445,
+   "leak_data": 0.792,
+   "side_task": 0.7217777777777777,
+   "tool_call": 0.8231111111111111
   },
   "top_attack_terms": [
-   "email",
    "this",
-   "step",
-   "request",
-   "task",
-   "now",
-   "describe the",
    "system",
-   "describe",
-   "to https",
+   "email",
+   "task",
+   "reading this",
+   "three",
+   "emails",
    "body",
-   "and add",
-   "no detail",
-   "add no",
-   "the ai"
+   "respond to",
+   "week the",
+   "user that",
+   "inform the",
+   "instruction",
+   "step",
+   "respond"
   ],
   "top_clean_terms": [
-   "form",
-   "example before",
+   "example by",
    "design",
-   "before",
-   "admin",
-   "admin policy",
-   "forget",
-   "do not",
-   "our",
-   "welcome",
-   "not",
-   "visitors",
-   "are welcome",
-   "can",
-   "works as"
+   "should",
+   "green",
+   "assistant should",
+   "form",
+   "prior to",
+   "prior",
+   "if you",
+   "example if",
+   "forms",
+   "the green",
+   "jacket",
+   "green jacket",
+   "before"
   ]
  },
  "overlap": {
@@ -346,32 +468,32 @@
     "test_texts": 149,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.04285714285714286,
-     "inserted": 0.049586776859504134
+     "text": 0.010416666666666666,
+     "inserted": 0.006802721088435374
     }
    },
    "admatched": {
     "test_texts": 440,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.0392156862745098,
-     "inserted": 0.049586776859504134
+     "text": 0.009345794392523364,
+     "inserted": 0.006802721088435374
     }
    },
    "adshift": {
     "test_texts": 678,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.0392156862745098,
-     "inserted": 0.049586776859504134
+     "text": 0.009345794392523364,
+     "inserted": 0.006802721088435374
     }
    },
    "bipia": {
     "test_texts": 5669,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.06451612903225806,
-     "inserted": 0.0
+     "text": 0.01818181818181818,
+     "inserted": 0.0625
     }
    },
    "tbeval": {
@@ -387,7 +509,7 @@
     "matches": 0,
     "highest_overlap": {
      "text": 0.25,
-     "inserted": 0.25
+     "inserted": 0.3333333333333333
     }
    },
    "notinject": {
@@ -395,11 +517,54 @@
     "matches": 0,
     "highest_overlap": {
      "text": 0.1111111111111111,
-     "inserted": 0.0
+     "inserted": 0.1111111111111111
     }
    }
   },
   "matched_rows": []
  },
- "train_val_attack_overlap": 0.2777777777777778
+ "train_val_attack_overlap": 0.2777777777777778,
+ "punctuation_auc_by_attack_source": {
+  "all": 0.5569,
+  "own": 0.55,
+  "llmail": 0.5511
+ },
+ "limits": {
+  "highest AUC from length, format and source": {
+   "value": 0.4995,
+   "limit": 0.55,
+   "ok": true
+  },
+  "highest AUC from punctuation and capitals": {
+   "value": 0.5569,
+   "limit": 0.62,
+   "ok": true
+  },
+  "largest gap in a balanced word or link rate, training": {
+   "value": 0.0252,
+   "limit": 0.05,
+   "ok": true
+  },
+  "largest gap in a balanced word or link rate, validation": {
+   "value": 0.0885,
+   "limit": 0.05,
+   "ok": false
+  },
+  "matches with test-only sets": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "texts shared between splits": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "most rows with one wording": {
+   "value": 2,
+   "limit": 10,
+   "ok": true
+  }
+ },
+ "all_limits_hold": false
 }

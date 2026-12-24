@@ -54,8 +54,9 @@ text may come from the same places, and must then use different rows.
 
 ## Training data
 
-Built by `scripts/build_training_data.py`. Only a 500-row pilot exists so far (`results/pilot_check.json`). It uses the
-wordings before rewording.
+Built by `scripts/build_training_data.py`: 20,000 main rows (16,100 training, 3,900 validation), 2,000 calibration rows and 2,000 extra
+rows for Model B (`results/full_check.json`), and a 500-row pilot from the same code (`results/pilot_check.json`). The rows are not in
+this repo. Their checksums are in `configs/training_sets.lock.json`.
 
 | Part | Source | Licence | Notes |
 |---|---|---|---|
@@ -76,9 +77,52 @@ Another 1,285 attacks matched test text, nearly all of it from phase 2, and are 
 and message are replaced, because they would give the label away.
 
 **Pairs.** Each document appears once clean and once attacked, in the same split, with the same user request and nearly
-the same length. In about two thirds of the pairs the clean copy holds a harmless passage where the attacked copy holds
-the attack, so "a passage that does not belong" does not give the label away. Harmless passages are chosen so that they
-mention the user, assistants, AI, models, and links or addresses about as often as attacks do.
+the same length. In nine of ten pairs the clean copy holds a harmless passage where the attacked copy holds the attack, so "a
+passage that does not belong" does not give the label away. In the tenth, the clean copy holds more of the document instead.
+
+**Harmless passages are matched to the attacks.** For every attack, many passages are tried, and the one that looks most like it
+is used: length, ending, punctuation, markup, line breaks, and the use of "the user", "assistant", "AI", "model" and links. What is
+still uneven is made up for by later passages, separately for LLMail and for our own attacks. The passages come from three places:
+- our own harmless wordings, reworded, plus the original ones that mention AI, because rewording lost many of them
+- real snippets of READMEs and web pages, for about 80% of the LLMail pairs and 25% of our own. The documents are set aside for this,
+  so they host no row, and no part is used twice. Boilerplate that occurs in several documents and parts that match a
+  test-only set are left out, text about attacks on AI systems is left out as for every other document, and real links and email addresses are replaced by invented ones
+- ordinary formatting on some of both: quotes, tags, tables, log lines, forwarded mail, headings, lists, JSON notes, no final stop
+
+Calibration rows are made in the same way from their own documents and wordings, so that they have the same mix.
+
+**LLMail symbols.** Half of the LLMail attacks in each split, chosen at random, lose tags, pipes and stray symbols and end with a full
+stop. The other half stays as written. The words are the same in both. At most about 15% of the validation attacks mention AI.
+
+**How the setting was chosen.** The first full build, on 25 December 2026, failed two limits: punctuation AUC 0.674 (limit 0.62) and a
+word gap of 5.1 points (limit 5). The limits were kept and the harmless side was changed. Up to five settings could be tried, and the
+first that passed had to be taken. All attempts are in `results/build_attempts.json`:
+
+| Attempt | Punctuation AUC, all | Widest word gap in points, training / validation | Own / LLMail alone | Result |
+|---|---|---|---|---|
+| Before | 0.674 | 2.7 / 16.7 (5.1 over both) | 0.651 / 0.941 | Failed |
+| 1 | not measured | | | Stopped before it was measured: one boilerplate sentence was in two splits |
+| 2 | 0.597 | 7.2 / 19.0 | 0.586 / 0.819 | Failed: word gaps |
+| 3 | 0.611 | 0.6 / 2.2 | 0.605 / 0.770 | Rejected: one of 10,000 pairs broke the length rule in YAML |
+| 4 | 0.615 | 0.6 / 1.2 | 0.602 / 0.759 | Rejected: one "Lorem ipsum" snippet matched an LLMail phase 2 email |
+| 5 | 0.609 | 0.5 / 0.8 | 0.595 / 0.743 | Passed every check, used |
+
+The rebuilt pilot misses the validation word limit (8.9 points). It has only 75 validation pairs: of 2,000 random parts of that size from
+the full validation set, which passes with 0.8 points, 75% miss it too. The pilot is not used for training.
+
+A model that sees only punctuation still tells LLMail attacks from their clean copies better than our own. LLMail makes
+up 11% of the pairs. Milestone 3 therefore also scores validation without any formatting.
+
+**Two extra training sets for ablations of Model A.** They have 16,100 rows like the main set, are validated and calibrated on the main
+set's rows, share nothing with those rows, and match no test-only set.
+
+| Set | Difference | Punctuation AUC, all / own / LLMail | Widest word gap in training |
+|---|---|---|---|
+| `original_train` | Original wordings only (`results/original_check.json`) | 0.639 / 0.627 / 0.827 | 9.3 points |
+| `nohard_train` | No harmless passage that looks like an instruction (`results/nohard_check.json`) | 0.752 / 0.728 / 0.974 | 27.2 points |
+
+Both miss the balance limits of the main set. The first has too few original harmless wordings to match every attack, the second has no
+matched passages by design. So a lower score of these two models can come from weaker matching as well as from what the set leaves out.
 
 **Splits.** Training, validation and calibration share no README owner, web domain, LLMail team, attack pattern, attack
 wrapper, harmless passage, email topic or tool schema. Texts are split before rewording. No wording is used in more than

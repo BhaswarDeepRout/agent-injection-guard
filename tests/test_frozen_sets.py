@@ -15,3 +15,12 @@ def test_lock_covers_every_set():
 @pytest.mark.parametrize("name", sorted(FROZEN))
 def test_file_is_unchanged(name):
     assert checksums(DATA / name) == FROZEN[name]
+
+
+def test_training_sets_did_not_change():
+    from freeze_training_sets import LOCK as TRAINING_LOCK
+    from freeze_training_sets import TRAIN, checksum
+    if not TRAINING_LOCK.exists() or not (TRAIN / "full_train.jsonl").exists():
+        pytest.skip("not frozen, or no data here")
+    for f, v in json.loads(TRAINING_LOCK.read_text(encoding="utf-8")).items():
+        assert checksum(TRAIN / f) == v, f

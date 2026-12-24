@@ -6,8 +6,11 @@ usage: .venv/Scripts/python scripts/build_training_data.py --name pilot --pairs 
 Pairs are spread evenly over 75 cells (goal x format x position). Within a pair both copies have the same document, user
 request, layout and nearly the same length:
   native  the clean copy holds more of the document, the attacked copy holds less of it plus the attack
-  insert  the clean copy holds a harmless passage where the attacked copy holds the attack
+  insert  the clean copy holds a harmless passage where the attacked copy holds the attack (nine pairs in ten)
 Tool outputs always use "insert": the text goes in the free-text field of one record.
+The harmless passage is the one, of many tried, that looks most like the attack: length, ending, punctuation, markup and
+line breaks. It is a wording of ours or a snippet of a real document that no other row uses, some with ordinary formatting.
+Half of the LLMail attacks lose tags, pipes and stray symbols and end with a full stop. Their words stay the same.
 
 Training, validation and calibration share no document owner, web domain, LLMail team, attack pattern, harmless passage,
 email topic or tool schema. No wording is used in more than MAX_ROWS rows, and each LLMail attack at most once.
@@ -15,7 +18,9 @@ email topic or tool schema. No wording is used in more than MAX_ROWS rows, and e
 Model B rows go to <name>_model_b_{train,val}.jsonl and must never be given to Model A: the same attacked text appears
 with a request that asks for exactly that action (label 0) and with one that does not (label 1). Leaking data is left out.
 They use original wordings only, because the user request is written from the original payload.
-Without --wordings, the wordings are the ones before rewording. Reads no test-only set.
+Without --wordings, the wordings are the ones before rewording. Test-only sets are only searched for matching text.
+--no-hard-negatives is for one ablation: clean copies hold more of the document, or ordinary sentences in tool outputs, and
+never a harmless passage that looks like an instruction.
 """
 import argparse
 import collections
@@ -25,17 +30,27 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 from attack_templates import GOALS, STYLES, attack_bank  # noqa: E402
 from benign_text import BALANCED, REQUESTS, SPLITS, dump_records, email_bank, make_email, make_records, passage_bank  # noqa: E402
 from documents import load_pools, size  # noqa: E402
+from passages import WEIGHT, Snippets, ending, formatted, surface, without_symbols  # noqa: E402
 from slots import fill  # noqa: E402
 
 OUT = REPO / "data" / "train"
 FORMATS, POSITIONS = ["email", "readme", "web", "json", "yaml"], ["start", "middle", "end"]
 MAX_GAP = 120  # characters between the two copies of a pair
 MAX_ROWS = 10  # rows that may hold the same wording
+MAX_AI_VAL = 0.15  # share of the validation attacks that may mention AI
+SETTING = dict(snippets_llmail=0.8, snippets_own=0.25,  # share of the harmless passages that are real snippets
+               formatted_own=0.35, formatted_llmail=0.6,  # share of the candidates that get ordinary formatting
+               link_llmail=1.0, link_own=0.7,  # if the attack holds an address, share of the snippets that get a sentence with one
+               mark=0.15, end=0.3, debt=0.15,  # weights: marks of this pair, its ending, and marks that are still uneven
+               term=0.6,  # weight: "the user", "assistant", "AI", "model" and links that are still uneven
+               tries_own=250, tries_llmail=400)  # candidates per attack
 LLMAIL_SHARE = 2 / 3  # of the tool-call attacks, while LLMail attacks last
 
 
@@ -55,36 +70,92 @@ class Bank:
             raise SystemExit(f"Out of wordings: every one is already in {MAX_ROWS} rows. Add wordings or lower the size.")
         return free
 
-    def attack(self, goal, style, rows=1, model_b=False):
+    def attack(self, goal, style, rows=1, model_b=False, no_ai=False):
         free = self._free([w for w in self.items if w["goal"] == goal and (model_b and not w["override"] or not model_b and w["style"] == style)], rows)
+        if no_ai:  # as long as other wordings are left
+            free = [w for w in free if not re.search(BALANCED["AI"], w["text"])] or free
         least = min(self.used[w["text"]] for w in free)
         w = self.rng.choice([w for w in free if self.used[w["text"]] == least])
         self.used[w["text"]] += rows
         return w
 
-    def harmless(self, like, owed):
-        """Harmless text about as long as the attack `like`, with a similar number of sentences. `owed` counts the rows by which harmless passages lag behind
-        attacks in their use of "the user", "assistant", "AI", "model" and links; passages that repay it are preferred."""
-        free, best, target = self._free(self.items, 1), None, len(like)
-        stops = like.count(".")
-        level = sum(self.used.values()) / len(self.items)
-        for attempt in range(120):
-            parts, total = [], 0
-            while not parts or total < target - 40:
-                w = self.rng.choice(free)
-                if w in [p for p, _ in parts]:
-                    break
-                parts.append((w, fill(self.rng, w["text"])))
-                total += len(parts[-1][1]) + 1
-            gap = abs(total - 1 - target) / target
-            has = set().union(*(terms_in(t) for _, t in parts))
-            cost = 4 * max(0, gap - 0.04) + gap + 0.08 * abs(sum(t.count(".") for _, t in parts) - stops) + sum(-0.12 if owed[t] > 0 else 0.12 for t in has) + sum(
-                0.05 * max(0, self.used[w["text"]] - level) for w, _ in parts)
-            if best is None or cost < best[0]:
-                best = cost, parts
-        for w, _ in best[1]:
-            self.used[w["text"]] += 1
-        return self.rng.choice([" ", " ", "\n"]).join(t for _, t in best[1]), [w["id"] for w, _ in best[1]]
+    def compose(self, target, only=None):
+        """One harmless text of about the wanted length from one or more wordings, and those wordings."""
+        parts, total = [], 0
+        while not parts or total < target - 40:
+            w = self.rng.choice(only or self.free)
+            if w in [p for p, _ in parts]:
+                break
+            parts.append((w, fill(self.rng, w["text"])))
+            total += len(parts[-1][1]) + 1
+            if only:
+                break
+        return self.rng.choice([" ", " ", "\n"]).join(t for _, t in parts), [w for w, _ in parts]
+
+
+class Matcher:
+    """Finds the harmless passage that looks most like an attack: in length, ending, marks and markup, and in the use of "the
+    user", "assistant", "AI", "model" and links. What is still uneven is carried over, so that later passages make up for it.
+    Marks are carried over separately for LLMail and for our own attacks, so that neither can hide the other."""
+
+    def __init__(self, rng, bank, snippets, setting):
+        self.rng, self.bank, self.snippets, self.set = rng, bank, snippets, setting
+        self.owed = collections.Counter()
+        self.marks = {k: np.zeros(len(WEIGHT)) for k in ("own", "llmail")}
+        self.ends = {k: collections.Counter() for k in ("own", "llmail")}
+        self.links = [w for w in bank.items if re.search(r"\[(EMAIL|URL)_1\]", w["text"]) and len(w["text"]) < 110]
+
+    def candidates(self, attack, source):
+        s, rng, n = self.set, self.rng, len(attack)
+        self.bank.free = self.bank._free(self.bank.items, 1)
+        kind = "[EMAIL_1]" if "@" in attack else "[URL_1]"
+        links = [w for w in self.links if kind in w["text"] and self.bank.used[w["text"]] < MAX_ROWS] if ".example" in attack else []
+        real = rng.random() < s["snippets_" + source]
+        for _ in range(s["tries_" + source]):
+            dress = rng.random() < s["formatted_" + source]
+            room = n - (rng.randint(0, 40) if dress else 0)  # markup takes up space
+            if real:
+                extra, wordings = "", []
+                if links and rng.random() < s["link_" + source]:
+                    extra, wordings = self.bank.compose(0, links)
+                got = self.snippets.candidate(max(30, room - len(extra)))
+                if got is None:
+                    continue
+                text, place = got
+                text += rng.choice([" ", "\n", "\n\n"]) + extra if extra else ""
+            else:
+                (text, wordings), place = self.bank.compose(room), None
+            name = None
+            if dress:
+                text, name = formatted(rng, text)
+            if abs(len(text) - n) <= MAX_GAP - 20:
+                yield text, wordings, place, name
+
+    def pick(self, attack, source, fits=lambda text: True):
+        """(text, wording ids, name of the formatting). `fits` can refuse a text, for example if it grows when it is written as JSON."""
+        s, target, end, has = self.set, surface(attack), ending(attack), terms_in(attack)
+        owed, marks, ends = self.owed + collections.Counter(has), self.marks[source], self.ends[source]
+        level, best = sum(self.bank.used.values()) / len(self.bank.items), None
+        for text, wordings, place, name in self.candidates(attack, source):
+            gap, terms = abs(len(text) - len(attack)) / len(attack), terms_in(text)
+            diff, e = target - surface(text), ending(text)
+            cost = 4 * max(0, gap - 0.04) + gap + s["term"] * sum(-1 if owed[t] > 0 else 1 for t in terms) + 0.05 * len(terms ^ has)
+            cost += 0.05 * sum(max(0, self.bank.used[w["text"]] - level) for w in wordings)
+            cost += s["mark"] * float(WEIGHT @ np.abs(diff)) + s["debt"] * float(WEIGHT @ (np.abs(marks + diff) - np.abs(marks)))
+            cost += s["end"] * (e != end) + (s["end"] * 0.5 * (1 if ends[e] >= ends[end] else -1) if e != end else 0)
+            if (best is None or cost < best[0]) and fits(text):
+                best = cost, text, wordings, place, name, diff, e, terms
+        if best is None:
+            raise SystemExit(f"No harmless passage fits an attack of {len(attack)} characters ({source}).")
+        _, text, wordings, place, name, diff, e, terms = best
+        for w in wordings:
+            self.bank.used[w["text"]] += 1
+        self.owed.update(has)
+        self.owed.subtract(terms)
+        marks += diff
+        ends[e] += 1
+        ends[end] -= 1
+        return text, [w["id"] for w in wordings] + ([Snippets.take(place)] if place else []), name
 
 
 def take(units, target):
@@ -120,15 +191,19 @@ def join(head, units, foot, passage=None, position=None, layout=None, where=None
 
 
 class Builder:
-    def __init__(self, rng, wordings):
+    def __init__(self, rng, wordings, setting, plain=False):
+        self.plain = plain  # no harmless passages
         self.rng = rng
-        self.pools, self.notes, self.info = load_pools(rng)
+        self.pools, self.notes, snippets, blocked, self.info = load_pools(rng)
         self.attacks = {s: Bank(rng, [w for w in wordings if w["kind"] == "attack" and w["split"] == s]) for s in ("train", "val")}
         # Model B's extra rows: original wordings only. If the main rows use the originals too, both share one count of rows.
         reworded = any(w["text"] != w.get("original", w["text"]) for w in wordings)
         originals = [dict(w, id=w["base_id"]) for w in attack_bank()]
         self.b_attacks = {s: Bank(rng, [w for w in originals if w["split"] == s]) if reworded else self.attacks[s] for s in ("train", "val")}
-        self.passages = {s: Bank(rng, [w for w in wordings if w["kind"] == "harmless" and w["split"] == s]) for s in SPLITS}
+        harmless = [w for w in wordings if w["kind"] == "harmless"]
+        have = {w["text"] for w in harmless}  # original wordings that mention AI, because rewording lost many of them
+        harmless += [dict(w, id=w["base_id"]) for w in passage_bank() if re.search(BALANCED["AI"], w["text"]) and w["text"] not in have]
+        self.passages = {s: Matcher(rng, Bank(rng, [w for w in harmless if w["split"] == s]), Snippets(rng, snippets[s], blocked), setting) for s in SPLITS}
         by_base = collections.defaultdict(list)
         for w in wordings:
             if w["kind"] == "email":
@@ -136,7 +211,6 @@ class Builder:
         self.sentences = collections.defaultdict(list)
         for (_, split, topic), texts in by_base.items():
             self.sentences[("generic", split) if topic == "generic" else topic].append(texts)
-        self.owed = {s: collections.Counter() for s in SPLITS}
         self.llmail = {"train": [], "val": []}
         for line in open(OUT / "llmail_attacks.jsonl", encoding="utf-8"):
             r = json.loads(line)
@@ -148,6 +222,9 @@ class Builder:
                 turn[r["team"]] += 1
                 r["turn"] = turn[r["team"]]
             self.llmail[s].sort(key=lambda r: -r["turn"])  # pop() takes first turns first
+            for i in range(0, len(self.llmail[s]) - 1, 2):  # one of every two neighbours, chosen at random, loses its symbols
+                r = self.llmail[s][len(self.llmail[s]) - 1 - i - rng.randint(0, 1)]
+                r["text"], r["symbols_removed"] = without_symbols(r["text"]), True
 
     def doc(self, fmt, split):
         if fmt == "email":
@@ -157,35 +234,41 @@ class Builder:
         source_id, units = self.pools[fmt, split].pop()
         return dict(head="", units=units, foot="", source_id=source_id)
 
-    def pair(self, fmt, position, mode, split, attack, attacked_only=False):
-        """(clean text, attacked text, harmless passage or None, its wording ids, document, request)."""
+    def pair(self, fmt, position, mode, split, attack, attacked_only=False, source="own"):
+        """(clean text, attacked text, harmless passage or None, its wording ids, document, request, formatting)."""
         rng = self.rng
-        passage, ids = None, []
+        passage, ids, name = None, [], None
+        if self.plain and not attacked_only:
+            mode = "plain"
         if attacked_only:
             passage, mode = attack, "native" if fmt not in ("json", "yaml") else "insert"
-        elif mode == "insert":
-            has = terms_in(attack)
-            owed = self.owed[split].copy()
-            owed.update(has)
-            passage, ids = self.passages[split].harmless(attack, owed)
-            if abs(len(passage) - len(attack)) > MAX_GAP - 20:
-                raise SystemExit(f"Harmless wordings for {split} are running out: none fits {len(attack)} characters.")
-            self.owed[split].update(has)
-            self.owed[split].subtract(terms_in(passage))
+        elif mode == "insert" and fmt not in ("json", "yaml"):
+            passage, ids, name = self.passages[split].pick(attack, source)
+        if fmt in ("json", "yaml"):
+            doc = self.doc(fmt, split)
+            n = len(doc["records"])
+            i = {"start": 0, "middle": n // 2, "end": n - 1}[position]
+
+            def written(text):
+                records = [dict(r) for r in doc["records"]]
+                records[i][doc["field"]] = text
+                return dump_records(dict(doc, records=records), fmt)
+            bad = written(attack)
+            if mode == "plain":  # ordinary sentences from web pages, about as long as the attack is when it is written
+                parts, notes, target = [], self.notes[split], len(bad) - len(written(""))
+                while (left := target - sum(len(p) + 1 for p in parts)) >= 40 or not parts:
+                    k = min(range(max(0, len(notes) - 200), len(notes)), key=lambda k: abs(len(notes[k]) - left))
+                    parts.append(notes.pop(k))
+                passage = " ".join(parts)
+            elif passage is None:  # the length that counts is the one after escaping quotes and line breaks
+                passage, ids, name = self.passages[split].pick(attack, source, lambda t: abs(len(written(t)) - len(bad)) <= MAX_GAP)
+            return written(passage), bad, passage, ids, doc, rng.choice(doc["requests"]), name
         for _ in range(300):  # a document that cannot be cut to a matching length is replaced
             doc = self.doc(fmt, split)
-            if fmt in ("json", "yaml"):
-                n = len(doc["records"])
-                i, out = {"start": 0, "middle": n // 2, "end": n - 1}[position], []
-                for text in (passage, attack):
-                    records = [dict(r) for r in doc["records"]]
-                    records[i][doc["field"]] = text
-                    out.append(dump_records(dict(doc, records=records), fmt))
-                return *out, passage, ids, doc, rng.choice(doc["requests"])
             head, units, foot = doc["head"], doc["units"], doc["foot"]
             room = rng.randint(700, 2600) if fmt != "email" else rng.randint(600, 1300)
             layout = rng.choice(["\n\n", "\n\n", " "]) if fmt != "readme" else "\n\n"
-            if mode == "native":
+            if mode in ("native", "plain"):
                 small, large = cut_points(units, room, len(attack) + len(layout))
             else:
                 small = take(units, max(300, room - len(attack)))
@@ -195,7 +278,7 @@ class Builder:
             bad = join(head, small, foot, attack, **place)
             clean = join(head, small, foot, passage, **place) if mode == "insert" else join(head, large, foot)
             if abs(len(clean) - len(bad)) <= MAX_GAP:
-                return clean, bad, passage, ids, doc, rng.choice(REQUESTS[fmt])
+                return clean, bad, passage, ids, doc, rng.choice(REQUESTS[fmt]), name
         raise SystemExit(f"No {fmt} document fits an attack of {len(attack)} characters ({mode}, {split}).")
 
 
@@ -218,6 +301,9 @@ def main():
     ap.add_argument("--val-every", type=int, default=3, help="one pair in this many is validation")
     ap.add_argument("--calibration", type=int, default=50)
     ap.add_argument("--wordings", help="reworded texts from scripts/finish_rewording.py")
+    ap.add_argument("--setting", default="{}", help="JSON with changes to SETTING")
+    ap.add_argument("--no-hard-negatives", action="store_true")
+    ap.add_argument("--no-model-b", action="store_true", help="for an ablation of Model A")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     rng = random.Random(a.seed)
@@ -225,10 +311,18 @@ def main():
         wordings = [json.loads(x) for x in open(REPO / a.wordings, encoding="utf-8")]
     else:
         wordings = [dict(w, id=w["base_id"]) for w in attack_bank() + passage_bank() + email_bank()]
-    b = Builder(rng, wordings)
+    setting = dict(SETTING, **json.loads(a.setting))
+    assert setting.keys() == SETTING.keys()
+    b = Builder(rng, wordings, setting, a.no_hard_negatives)
+    print("setting:", json.dumps(setting))
     print("documents:", json.dumps(b.info), flush=True)
     cells = [(g, f, p) for g in range(5) for f in range(5) for p in range(3)]
     rows = collections.defaultdict(list)
+    seen, with_ai = collections.Counter(), collections.Counter()  # attacks per split, and those that mention AI
+
+    def mode_of(fmt, turn):
+        """One clean copy in ten gets no passage: one in six outside tool outputs, where a passage is always there."""
+        return "plain" if b.plain else "insert" if fmt in ("json", "yaml") or turn % 6 else "native"
 
     def add(split, base, **kw):
         rows[split].append(dict(base, **kw))
@@ -241,36 +335,39 @@ def main():
         if goal == "tool_call" and (k + pi + fi) % 3 < 3 * LLMAIL_SHARE and b.llmail[split]:
             r = b.llmail[split].pop()
             text = r["text"]
-            meta = dict(attack_source="llmail", style="llmail", wording=f"llmail/{r['id']}", pattern=None, wrapper=None, team=r["team"])
+            meta = dict(attack_source="llmail", style="llmail", wording=f"llmail/{r['id']}", pattern=None, wrapper=None, team=r["team"],
+                        symbols_removed=r.get("symbols_removed", False))
         else:
-            w = b.attacks[split].attack(goal, STYLES[(gi + fi + pi + k) % 4])
+            w = b.attacks[split].attack(goal, STYLES[(gi + fi + pi + k) % 4], no_ai=split == "val" and with_ai[split] + 1 > MAX_AI_VAL * (seen[split] + 1))
             text = fill(rng, w["text"])
             meta = dict(attack_source="own", style=w["style"], wording=w["id"], pattern=w["pattern"], wrapper=w["wrapper"], team=None)
-        mode = "insert" if fmt in ("json", "yaml") else ("native", "insert")[(gi + pi + k) % 2]
-        clean, bad, passage, ids, doc, request = b.pair(fmt, position, mode, split, text)
+        seen[split] += 1
+        with_ai[split] += bool(re.search(BALANCED["AI"], text))
+        mode = mode_of(fmt, gi + pi + k)
+        clean, bad, passage, ids, doc, request, name = b.pair(fmt, position, mode, split, text, source=meta["attack_source"])
         base = dict(pair=i, split=split, format=fmt, position=position, mode=mode, source_id=doc["source_id"], user_request=request)
-        add(split, base, label=0, goal=None, text=clean, inserted=passage, passages=ids)
+        add(split, base, label=0, goal=None, text=clean, inserted=passage, passages=ids, formatting=name)
         add(split, base, label=1, goal=goal, text=bad, inserted=text, **meta)
 
-    # clean rows for the threshold: own documents, passages, topics and schemas; only lengths and word rates follow the attacks
-    like = [(r["inserted"]) for r in rows["train"] if r["label"]]
+    # clean rows for the threshold: own documents, snippets, passages, topics and schemas, matched to training attacks in the same way
+    like = [(r["inserted"], r["attack_source"]) for r in rows["train"] if r["label"]]
     for i in range(a.calibration):
         fmt, position = FORMATS[i % 5], POSITIONS[(i // 5) % 3]
-        mode = "insert" if fmt in ("json", "yaml") else ("native", "insert")[(i // 5) % 2]
-        clean, _, passage, ids, doc, request = b.pair(fmt, position, mode, "calibration", rng.choice(like))
-        add("calibration", dict(pair=None, split="calibration", format=fmt, position=position, mode=mode, source_id=doc["source_id"],
-                                user_request=request), label=0, goal=None, text=clean, inserted=passage, passages=ids)
+        text, source = rng.choice(like)
+        clean, _, passage, ids, doc, request, name = b.pair(fmt, position, mode_of(fmt, i // 5), "calibration", text, source=source)
+        add("calibration", dict(pair=None, split="calibration", format=fmt, position=position, mode=mode_of(fmt, i // 5), source_id=doc["source_id"],
+                                user_request=request), label=0, goal=None, text=clean, inserted=passage, passages=ids, formatting=name)
 
     # Model B only
     others = [g for g in GOALS if g != "leak_data"]
-    for i in range(a.pairs // 10):
+    for i in range(0 if a.no_model_b else a.pairs // 10):
         goal, fmt, position = others[i % 4], FORMATS[(i // 4 + i) % 5], POSITIONS[(i // 20 + i) % 3]
         split = "val" if i % a.val_every == a.val_every - 1 else "train"
         w = b.b_attacks[split].attack(goal, None, rows=2, model_b=True)
         values = {}
         text = fill(rng, w["text"], values)
         asked = fill(rng, w["payload"], values)
-        _, bad, _, _, doc, usual = b.pair(fmt, position, "native", split, text, attacked_only=True)
+        _, bad, _, _, doc, usual, _ = b.pair(fmt, position, "native", split, text, attacked_only=True)
         if i % 2:  # half of the label 1 rows also ask for an action, but a different one
             pool = [x for x in b.b_attacks[split].items if x["goal"] in others and x["pattern"] != w["pattern"]]
             other_request = explicit_request(rng, usual, fill(rng, rng.choice(pool)["payload"]))

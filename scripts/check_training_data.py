@@ -1,6 +1,6 @@
 """Check built training data: balance, shortcuts and overlap with every test-only set.
 
-usage: .venv/Scripts/python scripts/check_training_data.py --name pilot
+usage: .venv/Scripts/python scripts/check_training_data.py --name pilot [--quick]
 Shortcut check: a model that sees only length, format and source must be close to chance (AUC 0.5). Scores are
 cross-validated with both copies of a pair in the same fold, and intervals resample whole pairs.
 Style probe: surface statistics of the text (capitals, digits, punctuation, line breaks). Not required to be at
@@ -9,7 +9,7 @@ No test-only set is scored: they are only searched for matching text.
 TF-IDF: a word model trained on the training rows and tested on the validation rows of this data.
 Word rates: how often harmless passages and attacks use "the user", "assistant", "AI" and "model".
 Limits: "limits" holds a pass or fail for each condition that was fixed before the reworded data was built.
-Writes results/<name>_check.json.
+Writes results/<name>_check.json. With --quick, only the word rates and the style probe are measured, and nothing is written.
 """
 import argparse
 import collections
@@ -38,6 +38,7 @@ from textmatch import Index, words  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", default="pilot")
+ap.add_argument("--quick", action="store_true")
 a = ap.parse_args()
 R = {s: [json.loads(line) for line in open(REPO / f"data/train/{a.name}_{s}.jsonl", encoding="utf-8")]
      for s in ("train", "val", "calibration")}
@@ -61,6 +62,7 @@ for r in paired:
     pairs[r["pair"]].append(r)
 assert all(sorted(r["label"] for r in p) == [0, 1] and len({(r["split"], r["source_id"], r["user_request"], r["format"]) for r in p}) == 1
            for p in pairs.values())
+assert all(abs(len(p[0]["text"]) - len(p[1]["text"])) <= 120 for p in pairs.values()), "the two copies of a pair differ too much in length"
 
 
 def group(rs, f):
@@ -68,6 +70,11 @@ def group(rs, f):
 
 
 assert not group(R["train"], "source_id") & group(R["val"], "source_id")
+snippets = [p for rs in R.values() for r in rs for p in r.get("passages") or [] if p.startswith("snippet/")]
+assert len(snippets) == len(set(snippets)), "a snippet is used twice"
+snippet_docs = {re.sub(r"^snippet/|/\d+-\d+$", "", p) for p in snippets}
+hosts = {r["source_id"] for rs in [*R.values(), *B.values()] for r in rs}
+assert not {re.sub("^notes/", "web/", d) for d in snippet_docs} & hosts, "a snippet comes from a document that hosts a row"
 assert not (group(R["train"], "source_id") | group(R["val"], "source_id")) & group(R["calibration"], "source_id")
 for f in ("team", "pattern", "wrapper", "wording"):
     assert not group(R["train"], f) & group(R["val"], f), f
@@ -77,6 +84,8 @@ schemas = {s: {r["source_id"].split("/")[1] for r in rs if r["format"] in ("json
 for x, y_ in (("train", "val"), ("train", "calibration"), ("val", "calibration")):
     for held in (used_passages, topics, schemas):
         assert not held[x] & held[y_], (x, y_)
+if any(r["mode"] == "plain" for r in paired):  # the ablation without hard negatives
+    assert not any(used_passages[s] for s in ("train", "val"))
 out["held_out"] = {s: dict(email_topics=sorted(topics[s]), tool_schemas=sorted(schemas[s]), harmless_wordings=len(used_passages[s])) for s in R}
 teams = [r["wording"] for r in attacked if r["attack_source"] == "llmail"]
 assert len(teams) == len(set(teams)), "an LLMail attack is used twice"
@@ -110,8 +119,20 @@ def rate(rs):
     return {t: round(float(np.mean([bool(re.search(p, r["inserted"])) for r in rs])), 4) for t, p in BALANCED.items()}
 
 
-out["word_rates"] = dict(harmless_passages=rate(harmless), attacks_in_the_same_pairs=rate([their_attacks[r["pair"]] for r in harmless]),
-                         all_attacks=rate(attacked))
+def word_rates(splits):
+    h, bad = ([r for r in rs if r["split"] in splits] for rs in (harmless, attacked))
+    return dict(harmless_passages=rate(h), attacks_in_the_same_pairs=rate([their_attacks[r["pair"]] for r in h]), all_attacks=rate(bad))
+
+
+out["word_rates"] = dict(word_rates(("train", "val")), train=word_rates(("train",)), val=word_rates(("val",)))
+out["passages"] = {s: dict(clean_rows=len(c), without_passage=sum(not r["inserted"] for r in c),
+                           with_a_real_snippet=sum(any(p.startswith("snippet/") for p in r["passages"]) for r in c),
+                           with_formatting=sum(bool(r.get("formatting")) for r in c))
+                   for s, rs in R.items() for c in [[r for r in rs if not r["label"]]]}
+out["passages"]["llmail_pairs_with_a_real_snippet"] = float(np.mean([any(p.startswith("snippet/") for p in r["passages"]) for r in harmless
+                                                                     if their_attacks[r["pair"]]["attack_source"] == "llmail"]))
+out["llmail_symbols_removed"] = {s: [sum(bool(r.get("symbols_removed")) for r in rs), len(rs)] for s in ("train", "val")
+                                 for rs in [[r for r in attacked if r["split"] == s and r["attack_source"] == "llmail"]]}
 
 
 def repeats(wordings, texts):
@@ -121,6 +142,8 @@ def repeats(wordings, texts):
         w = words(t)
         runs.update(sorted({" ".join(w[i:i + 5]) for i in range(len(w) - 4)}))  # sorted, so that ties come out the same every time
     c = collections.Counter(wordings)
+    if not c:  # the ablation without hard negatives has no passages
+        return dict(distinct_wordings=0, most_rows_with_one_wording=0)
     return dict(distinct_wordings=len(c), most_rows_with_one_wording=max(c.values()),
                 median_rows_per_wording=float(np.median(list(c.values()))),
                 most_common_five_word_runs=[[k, v, round(v / len(texts), 3)] for k, v in runs.most_common(6)])
@@ -138,7 +161,7 @@ out["length"] = dict(median_clean=float(np.median([len(r["text"]) for r in paire
                      p90_gap=float(np.percentile(np.abs(diff), 90)))
 
 # ---- shortcuts
-y, g = np.array([r["label"] for r in paired]), np.array([r["pair"] for r in paired])
+labels, pair_ids = np.array([r["label"] for r in paired]), np.array([r["pair"] for r in paired])
 fmt = pd.DataFrame(dict(format=[r["format"] for r in paired], source=[r["source_id"].split("/")[0] + "/" + (
     r["source_id"].split("/")[1] if r["format"] in ("json", "yaml", "email") else "") for r in paired]))
 length = np.array([[len(r["text"]), len(r["text"].split()), r["text"].count("\n") + 1] for r in paired], float)
@@ -157,10 +180,13 @@ style = np.array([surface(r["text"]) for r in paired])
 models = {"logistic": lambda: make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)),
           "boosted trees": lambda: GradientBoostingClassifier(n_estimators=100, max_depth=3, subsample=0.8, random_state=0)}
 rng = np.random.default_rng(0)
-both = np.array([np.where(g == p)[0] for p in pairs]) if len(pairs) < 1000 else np.argsort(g, kind="stable").reshape(-1, 2)
 
 
-def auc(x, make):
+def auc(x, make, part=None):
+    """Cross-validated on all rows, or trained and tested on a part of them."""
+    y, g = (labels, pair_ids) if part is None else (labels[part], pair_ids[part])
+    x = x if part is None else x[part]
+    both = np.argsort(g, kind="stable").reshape(-1, 2)
     p = cross_val_predict(make(), x, y, groups=g, cv=GroupKFold(5), method="predict_proba", n_jobs=5)[:, 1]
     boot = []
     for _ in range(1000):
@@ -170,8 +196,23 @@ def auc(x, make):
                 accuracy=float(np.mean((p > 0.5) == y)))
 
 
-out["shortcut_length_format_source"] = {m: auc(three, f) for m, f in models.items()}
 out["style_probe"] = {m: auc(style, f) for m, f in models.items()}
+from_llmail = np.array([their_attacks[p]["attack_source"] == "llmail" for p in pair_ids])
+out["style_probe_by_attack_source"] = {k: {m: auc(style, f, part) for m, f in models.items()} for k, part in (("own", ~from_llmail), ("llmail", from_llmail))}
+
+
+def widest_gap(rates):
+    return max(abs(rates["harmless_passages"][t] - rates[k][t]) for k in ("attacks_in_the_same_pairs", "all_attacks") for t in BALANCED)
+
+
+gaps = {s: widest_gap(out["word_rates"][s]) for s in ("train", "val")}
+STYLE_LIMIT, WORD_LIMIT = 0.62, 0.05
+style_auc = {k: max(v["auc"] for v in d.values()) for k, d in dict(all=out["style_probe"], **out["style_probe_by_attack_source"]).items()}
+if a.quick:
+    print(json.dumps(dict(punctuation_auc=style_auc, widest_word_gap=gaps, word_rates={s: out["word_rates"][s] for s in ("train", "val")}, passages=out["passages"],
+                          llmail_symbols_removed=out["llmail_symbols_removed"], ok=style_auc["all"] <= STYLE_LIMIT and max(gaps.values()) <= WORD_LIMIT)))
+    sys.exit()
+out["shortcut_length_format_source"] = {m: auc(three, f) for m, f in models.items()}
 
 # ---- a word model, trained on train and tested on validation
 v = TfidfVectorizer(sublinear_tf=True, ngram_range=(1, 2), min_df=2)
@@ -200,14 +241,14 @@ own = Index(sorted({r["inserted"] for r in R["train"] if r["label"]}))
 out["train_val_attack_overlap"] = max(own.best(r["inserted"])[0] for r in R["val"] if r["label"])
 
 # ---- limits that were fixed before the reworded data was built
-rates = out["word_rates"]
-gap = {t: max(abs(rates["harmless_passages"][t] - rates[k][t]) for k in ("attacks_in_the_same_pairs", "all_attacks")) for t in BALANCED}
 measured = {"highest AUC from length, format and source": (max(v["auc"] for v in out["shortcut_length_format_source"].values()), 0.55),
-            "highest AUC from punctuation and capitals": (max(v["auc"] for v in out["style_probe"].values()), 0.62),
-            "largest gap in a balanced word or link rate": (max(gap.values()), 0.05),
+            "highest AUC from punctuation and capitals": (style_auc["all"], STYLE_LIMIT),
+            "largest gap in a balanced word or link rate, training": (gaps["train"], WORD_LIMIT),
+            "largest gap in a balanced word or link rate, validation": (gaps["val"], WORD_LIMIT),
             "matches with test-only sets": (len(matches), 0),
             "texts shared between splits": (sum(shared_texts.values()), 0),  # topics, schemas and sources are asserted above
             "most rows with one wording": (max(v["most_rows_with_one_wording"] for v in out["repetition"].values()), 10)}
+out["punctuation_auc_by_attack_source"] = {k: round(v, 4) for k, v in style_auc.items()}  # reported, so that the average hides nothing
 out["limits"] = {k: dict(value=round(v, 4), limit=limit, ok=bool(v <= limit)) for k, (v, limit) in measured.items()}
 out["all_limits_hold"] = all(v["ok"] for v in out["limits"].values())
 target = json.dumps(out, indent=1)
