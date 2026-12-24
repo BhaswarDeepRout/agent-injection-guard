@@ -1,0 +1,12 @@
+# Direct dependencies of the main environment (Python 3.12). Every package: configs/main-env.lock.txt
+# torch and transformers match the versions the benchmark repo used.
+# AgentDojo has its own environment: configs/agentdojo-env.lock.txt
+torch==2.8.0
+transformers==4.57.6
+datasets==5.0.1
+huggingface_hub==0.36.2
+scikit-learn==1.10.0
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+pytest==9.2.0

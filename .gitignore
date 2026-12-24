@@ -1,0 +1,34 @@
+# environments
+.venv/
+.venv-agentdojo/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# datasets and rebuilt test sets (rebuild from source, never commit)
+data/
+*.jsonl
+*.parquet
+*.arrow
+
+# model weights
+models/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.gguf
+
+# secrets
+.env
+.env.*
+*.token
+kaggle.json
+
+# editors and tools
+.vscode/
+.idea/
+.claude/

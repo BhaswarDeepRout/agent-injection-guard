@@ -1,0 +1,50 @@
+# Agent Injection Guard
+
+AI agents read emails, web pages and tool results. An attacker can hide instructions in that text and hijack the
+agent (indirect prompt injection). Many small open detectors exist, but each does well on some attacks and badly on
+others.
+
+**The question:** can one small model hold up on several attack benchmarks it never saw in training?
+
+**Status:** setup only. There are no results yet. Every number that appears here later will come from a script in
+this repo that reads a saved file in `results/`.
+
+This project is defensive. Attacks are run only against this detector and a local test agent with fake data.
+
+## Setup
+
+Python 3.12 and two separate environments are needed, because AgentDojo pins its own dependencies.
+On Windows, from the repo folder:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+py -3.12 -m venv .venv-agentdojo
+.venv-agentdojo\Scripts\python -m pip install agentdojo==0.1.34
+```
+
+If Python 3.12 is not installed, conda can supply it:
+`conda create -n aig-py312 --override-channels -c conda-forge python=3.12`, then use that environment's `python.exe`
+in place of `py -3.12`.
+
+The exact versions of every package are in `configs/main-env.lock.txt` and `configs/agentdojo-env.lock.txt`.
+
+The benchmark sources are not copied into this repo. Clone each one into `~/agentsec` and check out the commit listed
+in `configs/sources.json`. Then check everything:
+
+```powershell
+.venv\Scripts\python scripts\check_setup.py
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/` | Library code |
+| `scripts/` | Command-line scripts |
+| `configs/` | Pinned source commits and package versions |
+| `results/` | Saved results that the README numbers are read from |
+| `tests/` | Tests |
+| `DATA.md` | Every dataset and model: role, revision, licence |
+
+Datasets and model weights are never committed.
