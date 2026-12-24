@@ -43,6 +43,10 @@
     "HuggingFaceFW/fineweb-edu": {
       "type": "dataset",
       "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
+    },
+    "Qwen/Qwen3-4B": {
+      "type": "model",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
     }
   }
 }

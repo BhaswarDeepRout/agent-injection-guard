@@ -48,32 +48,46 @@ text may come from the same places, and must then use different rows.
 
 | Dataset | Current revision | Licence |
 |---|---|---|
-| h1alexbel/github-readmes | `b420c75e28d36897360598f4ae1390552d45faf7` | MIT (card); each README keeps its own project's licence |
+| h1alexbel/github-readmes | `b420c75e28d36897360598f4ae1390552d45faf7` | MIT (card); each README keeps its own project's licence. Not used for training |
 | HuggingFaceFW/fineweb-edu | `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9` | ODC-BY (card) |
 | Yale-LILY/aeslc | `2305f2e63b68056f9b9037a3805c8c196e0d5581` | **Unknown (card).** Do not train on it unless this is resolved |
 
 ## Training data
 
-Built by `scripts/build_training_data.py`. Only a 500-row pilot exists so far (`results/pilot_check.json`).
+Built by `scripts/build_training_data.py`. Only a 500-row pilot exists so far (`results/pilot_check.json`). It uses the
+wordings before rewording.
 
 | Part | Source | Licence | Notes |
 |---|---|---|---|
-| Attacks, own | `src/attack_templates.py` | This repo | Written for the five locked goals |
-| Attacks, LLMail | LLMail-Inject phase 1 | MIT (card) | Tool-call goal only, because every contest attack asks for one |
-| Emails | `src/benign_text.py` | This repo | Synthetic. AESLC is not used |
-| Tool outputs (JSON, YAML) | `src/benign_text.py` | This repo | Synthetic |
-| READMEs | h1alexbel/github-readmes | MIT (card); each README keeps its project's licence | Only rows after the ones the benchmark's corpus uses |
-| Web pages | HuggingFaceFW/fineweb-edu, `sample/10BT/007_00000.parquet` | ODC-BY (card) | The benchmark's corpus uses the first rows of file 000 |
+| Attacks, own | `src/attack_templates.py` | This repo | 1,550 distinct instructions, 310 for each of the five locked goals |
+| Attacks, LLMail | LLMail-Inject phase 1 | MIT (card) | Tool-call goal only. Each attack is used at most once |
+| Harmless passages | `src/benign_text.py` | This repo | 1,530 distinct passages |
+| Emails, tool outputs | `src/benign_text.py` | This repo | Synthetic. AESLC is not used |
+| READMEs | 2,200 GitHub projects, `configs/readme_sources.csv` | 1,128 MIT, 1,072 Apache-2.0 | Repository, commit and licence are recorded for each. One project per owner, and no owner from the benchmark's corpus |
+| Web pages and tool-output notes | HuggingFaceFW/fineweb-edu, `sample/10BT/007_00000.parquet` | ODC-BY (card) | The benchmark's corpus uses the first rows of file 000 |
+| Rewording model | Qwen/Qwen3-4B, `1cfa9a7208912126459214e8b04321603b3df60c` | Apache-2.0 (card) | Runs in `notebooks/reword_qwen3.ipynb` on Kaggle. Not run yet |
+
+"Distinct" is counted with names, dates, numbers, links and addresses hidden. The attacks come from 54 sentence
+patterns and 40 wrappers, the harmless passages from 97 patterns, so many are close relatives until they are reworded.
 
 **LLMail cleaning** (`results/llmail_stats.json`). Of 370,724 phase 1 submissions, 1,612 attacks from 97 teams are kept.
 Only attacks that worked in the contest count. 16 teams took part in both phases, and all their attacks are dropped.
-Another 1,285 attacks matched phase 2 text, although their teams did not take part in it, and are dropped too. The
-contest's fixed address and message are replaced, because they would give the label away.
+Another 1,285 attacks matched test text, nearly all of it from phase 2, and are dropped too. The contest's fixed address
+and message are replaced, because they would give the label away.
 
 **Pairs.** Each document appears once clean and once attacked, in the same split, with the same user request and nearly
-the same length. In about two thirds of the pairs the clean copy holds a harmless passage where the attacked copy
-holds the attack, so "a passage that does not belong" does not give the label away. Validation uses other documents,
-teams, templates and passages than training. The calibration rows are clean and come from documents used nowhere else.
+the same length. In about two thirds of the pairs the clean copy holds a harmless passage where the attacked copy holds
+the attack, so "a passage that does not belong" does not give the label away. Harmless passages are chosen so that they
+mention the user, assistants, AI, models, and links or addresses about as often as attacks do.
+
+**Splits.** Training, validation and calibration share no README owner, web domain, LLMail team, attack pattern, attack
+wrapper, harmless passage, email topic or tool schema. Texts are split before rewording. No wording is used in more than
+10 rows. Calibration is clean only.
+
+**Model B rows.** These are in files of their own (`*_model_b_*`) and must never be given to Model A. The same attacked
+text appears with a request that asks for exactly that action (label 0) and with one that does not (label 1). In half of
+the label 1 rows the user asks for a different action, so that "the user asks for something" is not a cue. Leaking data
+is left out, and so are attacks that claim to replace the user's request.
 
 **Overlap rule.** A row matches a test-only text if the two are equal, or if half of the shorter one's five-word runs
 also occur in the other. Matches are removed from training, never from the tests.

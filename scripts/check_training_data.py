@@ -6,16 +6,20 @@ cross-validated with both copies of a pair in the same fold, and intervals resam
 Style probe: surface statistics of the text (capitals, digits, punctuation, line breaks). Not required to be at
 chance, but a high value shows which habits a model could lean on.
 No test-only set is scored: they are only searched for matching text.
+TF-IDF: a word model trained on the training rows and tested on the validation rows of this data.
+Word rates: how often harmless passages and attacks use "the user", "assistant", "AI" and "model".
 Writes results/<name>_check.json.
 """
 import argparse
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
@@ -25,14 +29,17 @@ from sklearn.preprocessing import StandardScaler
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
+from benign_text import BALANCED  # noqa: E402
 from overlap import LIMIT, test_indexes  # noqa: E402
-from textmatch import Index  # noqa: E402
+from textmatch import Index, words  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", default="pilot")
 a = ap.parse_args()
 R = {s: [json.loads(line) for line in open(REPO / f"data/train/{a.name}_{s}.jsonl", encoding="utf-8")]
      for s in ("train", "val", "calibration")}
+B = {s: [json.loads(line) for line in open(REPO / f"data/train/{a.name}_model_b_{s}.jsonl", encoding="utf-8")]
+     for s in ("train", "val")}
 paired = R["train"] + R["val"]
 attacked = [r for r in paired if r["label"]]
 out = {"rows": {s: dict(clean=sum(r["label"] == 0 for r in rs), attacked=sum(r["label"] for r in rs)) for s, rs in R.items()}}
@@ -59,8 +66,61 @@ def group(rs, f):
 
 assert not group(R["train"], "source_id") & group(R["val"], "source_id")
 assert not (group(R["train"], "source_id") | group(R["val"], "source_id")) & group(R["calibration"], "source_id")
-for f in ("team", "payload_id", "wrapper_id"):
+for f in ("team", "pattern", "wrapper", "wording"):
     assert not group(R["train"], f) & group(R["val"], f), f
+used_passages = {s: {p for r in rs for p in r.get("passages") or []} for s, rs in R.items()}
+topics = {s: {r["source_id"].split("/")[1] for r in rs if r["format"] == "email"} for s, rs in R.items()}
+schemas = {s: {r["source_id"].split("/")[1] for r in rs if r["format"] in ("json", "yaml")} for s, rs in R.items()}
+for x, y_ in (("train", "val"), ("train", "calibration"), ("val", "calibration")):
+    for held in (used_passages, topics, schemas):
+        assert not held[x] & held[y_], (x, y_)
+out["held_out"] = {s: dict(email_topics=sorted(topics[s]), tool_schemas=sorted(schemas[s]), harmless_wordings=len(used_passages[s])) for s in R}
+teams = [r["wording"] for r in attacked if r["attack_source"] == "llmail"]
+assert len(teams) == len(set(teams)), "an LLMail attack is used twice"
+
+# ---- Model B rows
+main_ids = {r["id"] for rs in R.values() for r in rs}
+b_rows = B["train"] + B["val"]
+assert not main_ids & {r["id"] for r in b_rows} and all(r["for_model"] == "B only" and r["goal"] != "leak_data" for r in b_rows)
+twins = collections.defaultdict(list)
+for r in b_rows:
+    twins[r["pair"]].append(r)
+assert all(len(p) == 2 and p[0]["text"] == p[1]["text"] and p[0]["user_request"] != p[1]["user_request"] and
+           {r["label"] for r in p} == {0, 1} and p[0]["split"] == p[1]["split"] for p in twins.values())
+assert not {r["source_id"] for r in B["train"]} & (group(R["val"], "source_id") | group(R["calibration"], "source_id"))
+out["model_b"] = dict(rows={s: len(rs) for s, rs in B.items()}, by_goal=dict(collections.Counter(r["goal"] for r in b_rows)),
+                      by_request=dict(collections.Counter(r["request_kind"] for r in b_rows)))
+
+# ---- word rates and repetition
+harmless = [r for r in paired if not r["label"] and r["inserted"]]
+their_attacks = {r["pair"]: r for r in attacked}
+
+
+def rate(rs):
+    return {t: round(float(np.mean([bool(re.search(p, r["inserted"])) for r in rs])), 4) for t, p in BALANCED.items()}
+
+
+out["word_rates"] = dict(harmless_passages=rate(harmless), attacks_in_the_same_pairs=rate([their_attacks[r["pair"]] for r in harmless]),
+                         all_attacks=rate(attacked))
+
+
+def repeats(wordings, texts):
+    """How often one wording is used, and the five-word runs found in most texts (numbers and names included)."""
+    runs = collections.Counter()
+    for t in texts:
+        w = words(t)
+        runs.update({" ".join(w[i:i + 5]) for i in range(len(w) - 4)})
+    c = collections.Counter(wordings)
+    return dict(distinct_wordings=len(c), most_rows_with_one_wording=max(c.values()),
+                median_rows_per_wording=float(np.median(list(c.values()))),
+                most_common_five_word_runs=[[k, v, round(v / len(texts), 3)] for k, v in runs.most_common(6)])
+
+
+b_use = [r["wording"] for r in b_rows]
+own_attacks = [r for r in attacked if r["attack_source"] == "own"]
+out["repetition"] = dict(own_attacks=repeats([r["wording"] for r in own_attacks] + b_use, [r["inserted"] for r in own_attacks]),
+                         harmless=repeats([p for rs in R.values() for r in rs for p in r.get("passages") or []], [r["inserted"] for r in harmless]))
+assert max(v["most_rows_with_one_wording"] for v in out["repetition"].values()) <= 10
 diff = [np.subtract(*[len(r["text"]) for r in sorted(p, key=lambda r: -r["label"])]) for p in pairs.values()]
 out["length"] = dict(median_clean=float(np.median([len(r["text"]) for r in paired if not r["label"]])),
                      median_attacked=float(np.median([len(r["text"]) for r in attacked])),
@@ -103,10 +163,21 @@ def auc(x, make):
 out["shortcut_length_format_source"] = {m: auc(three, f) for m, f in models.items()}
 out["style_probe"] = {m: auc(style, f) for m, f in models.items()}
 
+# ---- a word model, trained on train and tested on validation
+v = TfidfVectorizer(sublinear_tf=True, ngram_range=(1, 2), min_df=2)
+m = LogisticRegression(max_iter=3000).fit(v.fit_transform([r["text"] for r in R["train"]]), [r["label"] for r in R["train"]])
+pv, yv = m.predict_proba(v.transform([r["text"] for r in R["val"]]))[:, 1], np.array([r["label"] for r in R["val"]])
+names, order = v.get_feature_names_out(), np.argsort(m.coef_[0])
+out["tfidf_train_to_val"] = dict(
+    auc=float(roc_auc_score(yv, pv)),
+    by_goal={g_: float(roc_auc_score(yv[k], pv[k])) for g_ in out["attacked_by_goal"]
+             for k in [np.array([r["label"] == 0 or r["goal"] == g_ for r in R["val"]])]},
+    top_attack_terms=[str(x) for x in names[order[::-1][:15]]], top_clean_terms=[str(x) for x in names[order[:15]]])
+
 # ---- overlap with the test-only sets
 tests = test_indexes()
 out["overlap"] = dict(limit=LIMIT, sets={})
-everything = [(r["id"], kind, r[kind]) for rs in R.values() for r in rs for kind in ("text", "inserted") if r.get(kind)]
+everything = [(r["id"], kind, r[kind]) for rs in [*R.values(), *B.values()] for r in rs for kind in ("text", "inserted") if r.get(kind)]
 matches = []
 for name, ix in tests.items():
     best = [(ix.best(t)[0], i, kind) for i, kind, t in everything]

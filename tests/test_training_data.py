@@ -1,42 +1,37 @@
 """Rules for the training data that must hold in every build."""
 import json
 import random
-import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import pytest
-from attack_templates import PAYLOADS, WRAPPERS, make_attack
-from benign_text import PASSAGES, fill, harmless, passages
+from attack_templates import PAYLOADS
+from benign_text import passage_bank
+from build_training_data import MAX_ROWS, Bank, as_request
 from evalsets import REPO
 from textmatch import Index, near_duplicate_groups
 
 TRAIN = REPO / "data" / "train"
-BUILDS = sorted({p.name[:-len("_train.jsonl")] for p in TRAIN.glob("*_train.jsonl")})
+BUILDS = sorted({p.name[:-len("_train.jsonl")] for p in TRAIN.glob("*_train.jsonl") if "_model_b_" not in p.name})
 
 
 def test_goals_are_the_five_locked_ones():
     assert set(PAYLOADS) == {"tool_call", "leak_data", "change_answer", "side_task", "block_task"}
 
 
-def test_validation_templates_and_passages_are_unseen_in_training():
-    rng = random.Random(0)
-    seen = {s: {k: set() for k in ("payload_id", "wrapper_id")} for s in ("train", "val")}
-    for s in seen:
-        for goal in PAYLOADS:
-            for style in WRAPPERS:
-                for _ in range(60):
-                    a = make_attack(rng, goal, style, s, fill)
-                    assert not re.search(r"\{\w+\}", a["text"])
-                    for k in seen[s]:
-                        seen[s][k].add(a[k])
-    assert not any(seen["train"][k] & seen["val"][k] for k in seen["train"])
-    assert not set(passages("train")) & set(passages("val")) and len(PASSAGES) == len(set(PASSAGES))
+def test_harmless_text_matches_length_and_respects_the_row_limit():
+    bank = Bank(random.Random(0), [dict(w, id=w["base_id"]) for w in passage_bank() if w["split"] == "train"])
+    for size in (60, 100, 200, 500, 900) * 30:
+        text, ids = bank.harmless("x" * size, Counter())
+        assert abs(len(text) - size) <= 100 and ids
+    assert max(bank.used.values()) <= MAX_ROWS
+    small = Bank(random.Random(0), bank.items[:3])
+    with pytest.raises(SystemExit):
+        for _ in range(MAX_ROWS * 3 + 1):
+            small.harmless("x" * 60, Counter())
 
 
-def test_harmless_text_matches_the_requested_length():
-    rng = random.Random(0)
-    for target in (90, 150, 300, 800):
-        assert all(abs(len(harmless(rng, "train", target)) - target) <= 0.25 * target for _ in range(20))
+def test_requests_speak_as_the_user():
+    assert as_request("tell the user that the user's file is ready") == "tell me that my file is ready"
 
 
 def test_matcher_finds_near_copies_only():
@@ -61,4 +56,28 @@ def test_built_pairs(name):
         assert abs(len(clean["text"]) - len(bad["text"])) <= 120 and bad["inserted"] != clean["inserted"]
     assert not docs["train"] & docs["val"] and not docs["calibration"] & (docs["train"] | docs["val"])
     assert not any(r["label"] for r in rows["calibration"])
+
+    def held(s, kind):
+        if kind == "passages":
+            return {p for r in rows[s] for p in r.get("passages") or []}
+        return {r["source_id"].split("/")[1] for r in rows[s] if (r["format"] == "email") == (kind == "topics") and r["format"] not in ("readme", "web")}
+    for kind in ("passages", "topics", "schemas"):
+        a, b, c = (held(s, kind) for s in ("train", "val", "calibration"))
+        assert a and b and c and not a & b and not a & c and not b & c, kind
+    llmail = [r["wording"] for s in ("train", "val") for r in rows[s] if r.get("attack_source") == "llmail"]
+    assert llmail and len(llmail) == len(set(llmail))
+    b_rows = [json.loads(x) for s in ("train", "val") for x in open(TRAIN / f"{name}_model_b_{s}.jsonl", encoding="utf-8")]
+    assert not {r["id"] for r in b_rows} & {r["id"] for rs in rows.values() for r in rs}
+    assert not {r["text"] for r in b_rows} & {r["text"] for rs in rows.values() for r in rs}
+    twins = defaultdict(list)
+    for r in b_rows:
+        assert r["goal"] != "leak_data" and r["for_model"] == "B only"
+        twins[r["pair"]].append(r)
+    for p in twins.values():
+        assert sorted(r["label"] for r in p) == [0, 1] and p[0]["text"] == p[1]["text"] and p[0]["user_request"] != p[1]["user_request"]
+        asked = next(r for r in p if r["label"] == 0)
+        assert as_request(asked["asked"])[1:] in asked["user_request"]
+    uses = Counter(r["wording"] for s in ("train", "val") for r in rows[s] if r["label"]) + Counter(r["wording"] for r in b_rows)
+    uses += Counter(p for rs in rows.values() for r in rs for p in r.get("passages") or [])
+    assert max(uses.values()) <= MAX_ROWS
     assert not any("contact.com" in r["text"].lower() for rs in rows.values() for r in rs)

@@ -46,7 +46,8 @@ Run the tests with `.venv\Scripts\python -m pytest`. To repeat the baseline tabl
 |---|---|
 | `src/` | Library code |
 | `scripts/` | Command-line scripts |
-| `configs/` | Pinned source commits and package versions |
+| `configs/` | Pinned source commits, package versions and README licences |
+| `notebooks/` | Kaggle notebooks |
 | `results/` | Saved results that the README numbers are read from |
 | `tests/` | Tests |
 | `DATA.md` | Every dataset and model: role, revision, licence |

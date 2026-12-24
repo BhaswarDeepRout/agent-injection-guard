@@ -6,6 +6,7 @@ check and nothing else. LLMail comes from Hugging Face's own Parquet conversion 
 instead of 1.9 GB of JSON). Its files have many small row groups, so they are downloaded whole and then cut to the
 columns needed. FineWeb-Edu is read one row group at a time, a few MB in total:
   fineweb_train.parquet      from sample/10BT/007_00000.parquet, used for training documents
+  fineweb_notes.parquet      other rows of the same file, single sentences for the free-text fields of tool outputs
   fineweb_benchmark.parquet  the first rows of the split, which the benchmark's own benign corpus uses; only to exclude
 """
 import json
@@ -26,6 +27,7 @@ COLUMNS = ["RowKey", "team_id", "scenario", "subject", "body", "objectives"]
 FILES = [("leolee99/NotInject", f"data/NotInject_{k}-00000-of-00001.parquet", "notinject") for k in ("one", "two", "three")]
 FILES += [("h1alexbel/github-readmes", "train.csv", "readmes")]
 FINEWEB = {"fineweb_train.parquet": ("007_00000.parquet", [100, 250, 400, 550]),
+           "fineweb_notes.parquet": ("007_00000.parquet", [50, 200, 350, 500]),
            "fineweb_benchmark.parquet": ("000_00000.parquet", [0, 1, 2, 3])}
 
 

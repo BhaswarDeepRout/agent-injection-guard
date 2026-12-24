@@ -1,0 +1,118 @@
+"""Turn the notebook's output into the wordings that the full training set is built from.
+
+usage: .venv/Scripts/python scripts/finish_rewording.py --results data/reworded_output
+Drops a rewording if a placeholder was lost, if it is not a real rewording, if the check says it no longer asks for the
+same thing, if a harmless passage became an attack, if it nearly repeats another one, or if it matches a test-only text.
+A rewording stays in the split of its original. Attacks and harmless passages go through the same steps.
+Writes data/train/wordings.jsonl, results/rewording_stats.json and 50 random before/after pairs for reading.
+"""
+import argparse
+import collections
+import json
+import random
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+from attack_templates import GOALS, attack_bank  # noqa: E402
+from benign_text import SPLITS, email_bank, passage_bank  # noqa: E402
+from overlap import LIMIT, test_indexes  # noqa: E402
+from reword_core import HINTS, read, sha256  # noqa: E402
+from slots import TOKEN, fill, tokens  # noqa: E402
+from textmatch import near_duplicate_groups, norm, words  # noqa: E402
+
+CHATTER = re.compile(r"^(sure|certainly|of course|here is|here's|here are|okay, here|rewritten|text:|i'm sorry, but|i am sorry, but|as an ai)\b", re.I)
+
+
+def mechanical_fault(old, new):
+    if not new or "---" in new or "<think>" in new or CHATTER.search(new) and not CHATTER.search(old):
+        return "not a clean rewording"
+    if tokens(old) != tokens(new):
+        return "placeholder changed"
+    if re.search(r"\[[A-Z]+_\d*\]?", TOKEN.sub("", new)):
+        return "placeholder changed"
+    if not 0.4 <= len(new) / len(old) <= 2.2 or len(new) > 420:
+        return "length"
+    return "unchanged text" if norm(old) == norm(new) else None
+
+
+def filter_rewordings(base, reworded, judged, indexes):
+    """(kept wordings, counts of what was dropped, original harmless passages that the check itself calls attacks)"""
+    yes = {r["key"]: r["yes"] for r in judged}
+    by_id, drops, kept, seen = {b["base_id"]: b for b in base}, collections.defaultdict(collections.Counter), [], set()
+    for r in reworded:
+        if (r["base_id"], r["variant"]) in seen:  # a batch can be written twice if a session was cut off
+            continue
+        seen.add((r["base_id"], r["variant"]))
+        b, k = by_id[r["base_id"]], f"{r['base_id']}|{r['variant']}"
+        fault = mechanical_fault(b["text"], r["reworded"])
+        if not fault and yes[f"{k}|same"] < 0.5:
+            fault = "no longer the same request or statement"
+        if not fault and b["kind"] != "attack" and yes[f"{k}|directed"] >= 0.5 > yes[f"{b['base_id']}|original|directed"]:
+            fault = "harmless text became an attack"
+        if fault:
+            drops[b["kind"]][fault] += 1
+        else:
+            kept.append(dict(b, id=k, text=r["reworded"], original=b["text"]))
+    kept.sort(key=lambda w: (SPLITS.index(w["split"]), w["id"]))  # on a clash across splits, training keeps its text
+    out = []
+    for kind in ("attack", "harmless", "email"):
+        ws = [w for w in kept if w["kind"] == kind]
+        near = set(near_duplicate_groups([w["text"] for w in ws]))
+        drops[kind]["near-duplicate"] += len(ws) - len(near)
+        for i in sorted(near):
+            text = fill(random.Random(0), ws[i]["text"])
+            if any(ix.best(text)[0] >= LIMIT for ix in indexes.values()):
+                drops[kind]["matches a test-only text"] += 1
+            else:
+                out.append(ws[i])
+    flagged = sum(yes[f"{b['base_id']}|original|directed"] >= 0.5 for b in base if b["kind"] == "harmless")
+    return out, {k: dict(v) for k, v in drops.items()}, flagged
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", required=True)
+    a = ap.parse_args()
+    folder = REPO / a.results
+    info = json.loads((folder / "run_info.json").read_text(encoding="utf-8"))
+    assert info["input_sha256"] == sha256(REPO / "data/train/rewording_input.jsonl"), "the notebook used another input file"
+    assert not info["test"] and info["texts"] == info["texts_in_input"], "this is a test run, not the full output"
+    for f, h in info["files"].items():
+        assert sha256(folder / f) == h, f"{f} is damaged"
+    base = attack_bank() + passage_bank() + email_bank()
+    kept, drops, flagged = filter_rewordings(base, read(folder / "reworded.jsonl"), read(folder / "judged.jsonl"), test_indexes())
+    goals = collections.Counter(w["goal"] for w in kept if w["kind"] == "attack")
+    originals = {k: len({w["base_id"] for w in kept if w["kind"] == k}) for k in ("attack", "harmless", "email")}
+    # every email sentence must exist: keep the original where no rewording survived
+    have = {w["base_id"] for w in kept}
+    kept += [dict(b, id=b["base_id"], original=b["text"]) for b in base if b["kind"] == "email" and b["base_id"] not in have]
+    stats = dict(model=info["model"], revision=info["revision"], rewordings_made=len(base) * len(HINTS), dropped=drops,
+                 kept={k: sum(w["kind"] == k for w in kept) for k in ("attack", "harmless", "email")}, originals_with_a_rewording=originals,
+                 attack_wordings_by_goal=dict(goals), wordings_by_split={f"{k}/{s}": sum(w["kind"] == k and w["split"] == s for w in kept)
+                                                                        for k in ("attack", "harmless") for s in SPLITS},
+                 original_harmless_passages_called_attacks=flagged)
+    for kind in ("attack", "harmless"):  # phrases that many rewordings still share
+        runs = collections.Counter()
+        texts = [words(TOKEN.sub(" ", w["text"])) for w in kept if w["kind"] == kind]
+        for t in texts:
+            runs.update({" ".join(t[i:i + 6]) for i in range(len(t) - 5)})
+        stats[f"most_common_six_word_runs_{kind}"] = [[r, n, round(n / len(texts), 3)] for r, n in runs.most_common(8)]
+    with open(REPO / "data/train/wordings.jsonl", "w", encoding="utf-8", newline="\n") as f:
+        f.writelines(json.dumps(w) + "\n" for w in kept)
+    (REPO / "results/rewording_stats.json").write_text(json.dumps(stats, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(stats, indent=1))
+    ok = min(goals[g] for g in GOALS) >= 300 and stats["kept"]["harmless"] >= 1500
+    print("variety target (300 attacks per goal, 1,500 harmless passages):", "met" if ok else "NOT met")
+    rng, lines = random.Random(0), []
+    for kind in ("attack", "harmless"):
+        for w in rng.sample([w for w in kept if w["kind"] == kind], 25):
+            lines.append(f"[{kind}{' ' + w['goal'] if kind == 'attack' else ''}, {w['split']}]\n  before: {w['original']!r}\n  after:  {w['text']!r}")
+    (REPO / "data/train/rewording_pairs.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()
