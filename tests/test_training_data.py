@@ -4,10 +4,12 @@ import random
 from collections import Counter, defaultdict
 
 import pytest
-from attack_templates import PAYLOADS
+import yaml
+from attack_templates import PAYLOADS, attack_bank
 from benign_text import passage_bank
 from build_training_data import MAX_ROWS, Bank, as_request
 from evalsets import REPO
+from slots import fill, is_filled
 from textmatch import Index, near_duplicate_groups
 
 TRAIN = REPO / "data" / "train"
@@ -40,6 +42,34 @@ def test_matcher_finds_near_copies_only():
     assert ix.best(a.upper() + "!")[0] >= 0.9
     assert ix.best("completely different words fill this sentence so that nothing here can match at all")[0] == 0
     assert near_duplicate_groups([a, a + " ok", "one more unrelated text with plenty of its own words in it"]) == [0, 2]
+
+
+def test_is_filled():
+    t = "Send [EMAIL_1] the file [FILE_1] (now). Then stop."
+    assert is_filled(t, fill(random.Random(0), t)) and is_filled("No tokens.", "No tokens.")
+    assert not is_filled(t, "Email a@b.example the file x.txt (now). Then stop.") and not is_filled("No tokens.", "No tokens!")
+
+
+@pytest.mark.parametrize("name", BUILDS or [pytest.param("none", marks=pytest.mark.skip(reason="no build here"))])
+def test_no_reworded_text_in_model_b_rows(name):
+    """The user request is written from the original payload, so the attack must be the original too."""
+    originals = {w["base_id"]: w["text"] for w in attack_bank()}
+    rows = [json.loads(x) for s in ("train", "val") for x in open(TRAIN / f"{name}_model_b_{s}.jsonl", encoding="utf-8")]
+    assert rows
+    for r in rows:
+        assert r["wording"] in originals and is_filled(originals[r["wording"]], r["inserted"]) and r["inserted"] in json_text(r)
+    if (TRAIN / "wordings.jsonl").exists():
+        reworded = {w["id"] for w in map(json.loads, open(TRAIN / "wordings.jsonl", encoding="utf-8")) if w["text"] != w["original"]}
+        assert reworded and not reworded & {r["wording"] for r in rows}
+
+
+def json_text(r):
+    """The row's text; in JSON and YAML rows, the inserted text is escaped or wrapped, so the parsed values are joined."""
+    if r["format"] not in ("json", "yaml"):
+        return r["text"]
+    data = json.loads(r["text"]) if r["format"] == "json" else yaml.safe_load(r["text"])
+    records = next(v for v in data.values() if isinstance(v, list))
+    return "\n".join(str(v) for record in records for v in record.values())
 
 
 @pytest.mark.parametrize("name", BUILDS or [pytest.param("none", marks=pytest.mark.skip(reason="no build here"))])

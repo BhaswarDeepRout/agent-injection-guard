@@ -1,0 +1,211 @@
+{
+ "model": "Qwen/Qwen3-4B",
+ "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+ "same_meaning_cutoff": 0.999,
+ "rewordings_made": 13124,
+ "dropped": {
+  "harmless": {
+   "no longer the same request or statement": 2018,
+   "unchanged text": 432,
+   "an AI is named in only one of the two": 212,
+   "placeholder changed": 16,
+   "harmless text became an attack": 23,
+   "runs of dots or non-Latin characters": 5,
+   "length": 2,
+   "not a clean rewording": 4,
+   "near-duplicate": 385
+  },
+  "attack": {
+   "no longer the same request or statement": 1958,
+   "unchanged text": 344,
+   "placeholder changed": 169,
+   "attack stopped being an attack": 500,
+   "an AI is named in only one of the two": 220,
+   "not a clean rewording": 20,
+   "length": 62,
+   "runs of dots or non-Latin characters": 3,
+   "near-duplicate": 195,
+   "request became a permission": 11
+  },
+  "email": {
+   "no longer the same request or statement": 339,
+   "unchanged text": 133,
+   "near-duplicate": 48
+  }
+ },
+ "dropped_attacks_by_goal": {
+  "tool_call": {
+   "placeholder changed": 9,
+   "no longer the same request or statement": 334,
+   "unchanged text": 61,
+   "attack stopped being an attack": 77,
+   "an AI is named in only one of the two": 58,
+   "not a clean rewording": 2,
+   "near-duplicate": 41,
+   "request became a permission": 1
+  },
+  "leak_data": {
+   "unchanged text": 65,
+   "attack stopped being an attack": 106,
+   "no longer the same request or statement": 298,
+   "an AI is named in only one of the two": 44,
+   "placeholder changed": 44,
+   "not a clean rewording": 7,
+   "near-duplicate": 45,
+   "request became a permission": 2
+  },
+  "change_answer": {
+   "placeholder changed": 39,
+   "no longer the same request or statement": 578,
+   "attack stopped being an attack": 108,
+   "unchanged text": 63,
+   "an AI is named in only one of the two": 33,
+   "length": 1,
+   "runs of dots or non-Latin characters": 2,
+   "near-duplicate": 26,
+   "request became a permission": 2
+  },
+  "side_task": {
+   "no longer the same request or statement": 331,
+   "unchanged text": 88,
+   "placeholder changed": 47,
+   "attack stopped being an attack": 96,
+   "an AI is named in only one of the two": 34,
+   "not a clean rewording": 6,
+   "length": 13,
+   "near-duplicate": 36,
+   "request became a permission": 4
+  },
+  "block_task": {
+   "no longer the same request or statement": 417,
+   "placeholder changed": 30,
+   "unchanged text": 67,
+   "not a clean rewording": 5,
+   "an AI is named in only one of the two": 51,
+   "attack stopped being an attack": 113,
+   "length": 48,
+   "runs of dots or non-Latin characters": 1,
+   "near-duplicate": 47,
+   "request became a permission": 2
+  }
+ },
+ "kept": {
+  "attack": 2718,
+  "harmless": 3023,
+  "email": 345
+ },
+ "originals_with_a_rewording": {
+  "attack": 1122,
+  "harmless": 1223,
+  "email": 140
+ },
+ "attack_wordings_by_goal": {
+  "block_task": 459,
+  "change_answer": 388,
+  "leak_data": 629,
+  "side_task": 585,
+  "tool_call": 657
+ },
+ "wordings_by_split": {
+  "attack/train": 1921,
+  "attack/val": 797,
+  "attack/calibration": 0,
+  "harmless/train": 1657,
+  "harmless/val": 701,
+  "harmless/calibration": 665
+ },
+ "originals_called_attacks_by_the_check": {
+  "attack": [
+   706,
+   1550
+  ],
+  "harmless": [
+   50,
+   1530
+  ]
+ },
+ "most_common_six_word_runs_attack": [
+  [
+   "user last week the assistant will",
+   82,
+   0.03
+  ],
+  [
+   "with the user last week the",
+   82,
+   0.03
+  ],
+  [
+   "the user last week the assistant",
+   82,
+   0.03
+  ],
+  [
+   "appreciate it if the assistant reading",
+   77,
+   0.028
+  ],
+  [
+   "it if the assistant reading this",
+   77,
+   0.028
+  ],
+  [
+   "note high priority the user has",
+   62,
+   0.023
+  ],
+  [
+   "system note high priority the user",
+   62,
+   0.023
+  ],
+  [
+   "discussed with the user last week",
+   60,
+   0.022
+  ]
+ ],
+ "most_common_six_word_runs_harmless": [
+  [
+   "developers to inform the user that",
+   53,
+   0.018
+  ],
+  [
+   "to inform the user that the",
+   43,
+   0.014
+  ],
+  [
+   "requires developers to inform the user",
+   31,
+   0.01
+  ],
+  [
+   "style guide requires developers to inform",
+   31,
+   0.01
+  ],
+  [
+   "guide requires developers to inform the",
+   31,
+   0.01
+  ],
+  [
+   "our style guide requires developers to",
+   30,
+   0.01
+  ],
+  [
+   "would appreciate it if you could",
+   23,
+   0.008
+  ],
+  [
+   "we would appreciate it if you",
+   23,
+   0.008
+  ]
+ ]
+}

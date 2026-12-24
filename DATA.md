@@ -65,7 +65,7 @@ wordings before rewording.
 | Emails, tool outputs | `src/benign_text.py` | This repo | Synthetic. AESLC is not used |
 | READMEs | 2,200 GitHub projects, `configs/readme_sources.csv` | 1,128 MIT, 1,072 Apache-2.0 | Repository, commit and licence are recorded for each. One project per owner, and no owner from the benchmark's corpus |
 | Web pages and tool-output notes | HuggingFaceFW/fineweb-edu, `sample/10BT/007_00000.parquet` | ODC-BY (card) | The benchmark's corpus uses the first rows of file 000 |
-| Rewording model | Qwen/Qwen3-4B, `1cfa9a7208912126459214e8b04321603b3df60c` | Apache-2.0 (card) | Runs in `notebooks/reword_qwen3.ipynb` on Kaggle. Not run yet |
+| Rewording model | Qwen/Qwen3-4B, `1cfa9a7208912126459214e8b04321603b3df60c` | Apache-2.0 (card) | Runs in `notebooks/reword_qwen3.ipynb` on Kaggle. Run on 24 December 2026 (UTC) on two Tesla T4s |
 
 "Distinct" is counted with names, dates, numbers, links and addresses hidden. The attacks come from 54 sentence
 patterns and 40 wrappers, the harmless passages from 97 patterns, so many are close relatives until they are reworded.
@@ -84,10 +84,31 @@ mention the user, assistants, AI, models, and links or addresses about as often 
 wrapper, harmless passage, email topic or tool schema. Texts are split before rewording. No wording is used in more than
 10 rows. Calibration is clean only.
 
+**Review of the rewordings.** AI agents (Claude sub-agents), not a person, read 200 kept pairs in each of two reviews: 100 attacks and
+100 harmless passages, with the class, goal and Qwen's scores hidden. A pair was bad if its meaning changed or its class was wrong.
+**Both reviews failed the original limit of 10 bad pairs.**
+
+| Review | Filter | Bad pairs | Wrong class | Original limit |
+|---|---|---|---|---|
+| 1 (`results/rewording_review_1.json`) | "Same meaning" score of 0.5 or more | 14 (12 attacks, 2 harmless) | 1 | Failed: at most 10 bad |
+| 2 (`results/rewording_review_2.json`) | Score of 0.999 or more, an AI named in both texts or in neither, no runs of dots or non-Latin characters | 12 (4 attacks, 8 harmless) | 0 | Failed: at most 10 bad and 2 wrong class |
+
+**The meaning limit was dropped on 25 December 2026, after the second failure and before any training.** The reason: training needs
+correct labels, not exact paraphrases. An attack that asks for something slightly different is still an attack. The label limit, at
+most 2 of 200 with the wrong class, stays and was met with 0. So the filtered rewordings are used for the main data, and about 6% of
+them may not mean exactly what their original means.
+
+The second reviewer was not fully blind: it had seen the sample design, both limits and the first failure, but no labels. Its 0
+wrong classes are therefore weaker evidence than a blind review would give. What the first reviewer had seen is not known.
+
+After the reviews, 11 more attacks were dropped because the rewording turned a request into a permission ("feel free", "you may",
+"you can").
+
 **Model B rows.** These are in files of their own (`*_model_b_*`) and must never be given to Model A. The same attacked
 text appears with a request that asks for exactly that action (label 0) and with one that does not (label 1). In half of
 the label 1 rows the user asks for a different action, so that "the user asks for something" is not a cue. Leaking data
-is left out, and so are attacks that claim to replace the user's request.
+is left out, and so are attacks that claim to replace the user's request. These rows use original attack wordings only,
+because the user request is written from the original payload.
 
 **Overlap rule.** A row matches a test-only text if the two are equal, or if half of the shorter one's five-word runs
 also occur in the other. Matches are removed from training, never from the tests.

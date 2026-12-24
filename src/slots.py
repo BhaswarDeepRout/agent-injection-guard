@@ -78,6 +78,12 @@ def fill(rng, text, values=None):
     return TOKEN.sub(value, text)
 
 
+def is_filled(template, text):
+    """True if `text` is `template` with its tokens replaced by something."""
+    parts = [re.escape(x) for x in re.split(r"\[[A-Z]+_\d+\]", template)]
+    return re.fullmatch("(.+?)".join(parts), text, re.S) is not None
+
+
 def pick(rng, patterns, n, change=lambda t: t):
     """`n` different expansions, spread as evenly as possible over the patterns. `change` may shorten a text, or drop
     it by returning None."""

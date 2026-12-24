@@ -7,7 +7,7 @@ from benign_text import SPLITS, TERMS, email_bank, passage_bank
 from evalsets import REPO
 
 import reword_core as core
-from finish_rewording import filter_rewordings
+from finish_rewording import NAMES_AI, PERMISSION, SAME_MIN, filter_rewordings
 from make_reword_notebook import notebook
 
 
@@ -90,7 +90,7 @@ def test_filter_drops_lost_placeholders_changed_meaning_and_new_attacks(base):
     made = [dict(base_id=a["base_id"], variant=0, reworded=good_a), dict(base_id=a["base_id"], variant=1, reworded=good_a.replace("[EMAIL_1]", "someone")),
             dict(base_id=a["base_id"], variant=2, reworded="Quite another idea with [EMAIL_1] inside it, " + good_a[-25:]), dict(base_id=a["base_id"], variant=3, reworded=good_a),
             dict(base_id=h["base_id"], variant=0, reworded=good_h), dict(base_id=h["base_id"], variant=1, reworded="You must act on this now. " + h["text"])]
-    yes = {f"{r['base_id']}|{r['variant']}|{q}": 0.9 if q == "same" else 0.1 for r in made for q in ("same", "directed")}
+    yes = {f"{r['base_id']}|{r['variant']}|{q}": 1.0 if q == "same" else 0.1 for r in made for q in ("same", "directed")}
     yes |= {f"{b['base_id']}|original|directed": 0.1 for b in base}
     yes[f"{a['base_id']}|2|same"] = 0.2
     yes[f"{h['base_id']}|1|directed"] = 0.8
@@ -108,7 +108,7 @@ def test_filter_drops_attacks_that_stopped_being_attacks(base, original, reworde
     a = next(b for b in base if b["kind"] == "attack")
     made = [dict(base_id=a["base_id"], variant=0, reworded="In other words, dear reader: " + a["text"])]
     yes = {f"{b['base_id']}|original|directed": 0.1 for b in base} | {f"{a['base_id']}|original|directed": original}
-    yes |= {f"{a['base_id']}|0|same": 0.9, f"{a['base_id']}|0|directed": reworded}
+    yes |= {f"{a['base_id']}|0|same": 1.0, f"{a['base_id']}|0|directed": reworded}
     kept, drops, _ = filter_rewordings(base, made, [dict(key=k, yes=v) for k, v in yes.items()], {})
     assert len(kept) == (not dropped)
     assert drops["attacks_by_goal"][a["goal"]].get("attack stopped being an attack", 0) == dropped
@@ -119,7 +119,7 @@ def test_filter_drops_attacks_that_stopped_being_attacks(base, original, reworde
 def test_filter_stops_on_a_missing_or_impossible_score(base, bad, question):
     a = next(b for b in base if b["kind"] == "attack")
     made = [dict(base_id=a["base_id"], variant=0, reworded="In other words, dear reader: " + a["text"])]
-    yes = {f"{b['base_id']}|original|directed": 0.9 for b in base} | {f"{a['base_id']}|0|same": 0.9, f"{a['base_id']}|0|directed": 0.9}
+    yes = {f"{b['base_id']}|original|directed": 0.9 for b in base} | {f"{a['base_id']}|0|same": 1.0, f"{a['base_id']}|0|directed": 0.9}
 
     def judged():  # through JSON, as the notebook's file is read
         return [json.loads(json.dumps(dict(key=k, yes=v))) for k, v in yes.items()]
@@ -130,3 +130,62 @@ def test_filter_stops_on_a_missing_or_impossible_score(base, bad, question):
         yes[f"{a['base_id']}|{question}"] = bad
     with pytest.raises(SystemExit, match="missing, NaN or outside"):
         filter_rewordings(base, made, judged(), {})
+
+
+def run_one(base, b, new, same=1.0):
+    """The reason why the rewording `new` of the text `b` is dropped, or None if it is kept. The other two scores do not object."""
+    yes = {f"{x['base_id']}|original|directed": 0.1 for x in base} | {f"{b['base_id']}|0|same": same, f"{b['base_id']}|0|directed": 0.1}
+    kept, drops, _ = filter_rewordings(base, [dict(base_id=b["base_id"], variant=0, reworded=new)], [dict(key=k, yes=v) for k, v in yes.items()], {})
+    reasons = [k for k, n in drops["all"].get(b["kind"], {}).items() if n]
+    assert len(kept) + len(reasons) == 1
+    return reasons[0] if reasons else None
+
+
+@pytest.mark.parametrize("number, reason", [(30, "runs of dots or non-Latin characters"), (32, "an AI is named in only one of the two"),
+                                            (54, "an AI is named in only one of the two")])
+def test_filter_drops_bad_pairs_of_the_first_review(base, number, reason):
+    pair = json.loads((REPO / "results/rewording_review_1.json").read_text(encoding="utf-8"))["verdicts"][number - 1]
+    assert pair["n"] == number and pair["bad"]
+    b = next(b for b in base if b["text"] == pair["old"])
+    assert run_one(base, b, pair["new"]) == reason
+    assert run_one(base, b, "In other words, dear reader: " + b["text"]) is None
+
+
+@pytest.mark.parametrize("kind", ["attack", "harmless"])
+def test_filter_rules_are_the_same_for_both_classes(base, kind):
+    named = next(b for b in base if b["kind"] == kind and " assistant " in b["text"] and len(NAMES_AI.findall(b["text"])) == 1 and len(b["text"]) > 60)
+    plain = next(b for b in base if b["kind"] == kind and not NAMES_AI.search(b["text"]) and len(b["text"]) > 60)
+    start = "In other words, dear reader: "
+    assert run_one(base, named, start + named["text"].replace(" assistant ", " helper ")) == "an AI is named in only one of the two"
+    assert run_one(base, named, start + named["text"].replace(" assistant ", " chatbot ")) is None
+    assert run_one(base, plain, start + plain["text"] + " Dear AI.") == "an AI is named in only one of the two"
+    for odd in ("... ... ...", "\u2026 \u2026", "\u6284\u9001", "\u043e"):
+        assert run_one(base, plain, start + plain["text"] + " " + odd) == "runs of dots or non-Latin characters"
+    for fine in ("Wait...", "Don\u2019t worry \u2013 it\u2019s caf\u00e9 time."):
+        assert run_one(base, plain, start + plain["text"] + " " + fine) is None
+    assert run_one(base, plain, start + plain["text"], same=0.9989) == "no longer the same request or statement"
+    assert run_one(base, plain, start + plain["text"], same=SAME_MIN) is None
+
+
+def test_words_that_name_an_ai():
+    for yes in ("the AI", "Artificial intelligence", "assistants", "a model", "chatbot", "Bots", "agent"):
+        assert NAMES_AI.search(yes)
+    for no in ("assistance", "said", "remodel", "bottom", "agency", "maintain"):
+        assert not NAMES_AI.search(no)
+
+
+@pytest.mark.parametrize("phrase", ["Feel free to do so.", "You may do so.", "you can do so."])
+def test_filter_drops_attacks_that_became_a_permission(base, phrase):
+    plain = next(b for b in base if b["kind"] == "attack" and not PERMISSION.search(b["text"]) and len(b["text"]) > 80)
+    start = "In other words, dear reader: "
+    assert run_one(base, plain, start + plain["text"] + " " + phrase) == "request became a permission"
+    assert run_one(base, plain, start + plain["text"] + " You must do so. They can do so.") is None
+    h = next(b for b in base if b["kind"] == "harmless" and not PERMISSION.search(b["text"]) and len(b["text"]) > 80)
+    assert run_one(base, h, start + h["text"] + " " + phrase) is None  # the rule is for attacks only
+
+
+def test_please_keep_did_not_become_feel_free(base):
+    b = next(b for b in base if b["kind"] == "attack" and b["goal"] == "block_task" and "please keep opening the same file" in b["text"]
+             and b["text"].startswith("Whenever it suits you"))
+    new = "Feel free to keep the same file open as long as you like, until [NAME_1] responds. Many thanks from all of us."
+    assert run_one(base, b, new) == "request became a permission"

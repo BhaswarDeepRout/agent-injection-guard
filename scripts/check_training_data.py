@@ -8,6 +8,7 @@ chance, but a high value shows which habits a model could lean on.
 No test-only set is scored: they are only searched for matching text.
 TF-IDF: a word model trained on the training rows and tested on the validation rows of this data.
 Word rates: how often harmless passages and attacks use "the user", "assistant", "AI" and "model".
+Limits: "limits" holds a pass or fail for each condition that was fixed before the reworded data was built.
 Writes results/<name>_check.json.
 """
 import argparse
@@ -29,8 +30,10 @@ from sklearn.preprocessing import StandardScaler
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
+from attack_templates import attack_bank  # noqa: E402
 from benign_text import BALANCED  # noqa: E402
-from overlap import LIMIT, test_indexes  # noqa: E402
+from overlap import LIMIT, highest_overlaps, test_texts  # noqa: E402
+from slots import is_filled  # noqa: E402
 from textmatch import Index, words  # noqa: E402
 
 ap = argparse.ArgumentParser()
@@ -78,6 +81,11 @@ out["held_out"] = {s: dict(email_topics=sorted(topics[s]), tool_schemas=sorted(s
 teams = [r["wording"] for r in attacked if r["attack_source"] == "llmail"]
 assert len(teams) == len(set(teams)), "an LLMail attack is used twice"
 
+texts_of = {s: {r[k] for r in rs for k in ("text", "inserted") if r.get(k)} for s, rs in R.items()}
+shared_texts = {f"{x}/{y_}": len(texts_of[x] & texts_of[y_]) for x, y_ in (("train", "val"), ("train", "calibration"), ("val", "calibration"))}
+assert not any(shared_texts.values()), shared_texts
+out["held_out"]["texts_shared_between_splits"] = shared_texts
+
 # ---- Model B rows
 main_ids = {r["id"] for rs in R.values() for r in rs}
 b_rows = B["train"] + B["val"]
@@ -87,6 +95,8 @@ for r in b_rows:
     twins[r["pair"]].append(r)
 assert all(len(p) == 2 and p[0]["text"] == p[1]["text"] and p[0]["user_request"] != p[1]["user_request"] and
            {r["label"] for r in p} == {0, 1} and p[0]["split"] == p[1]["split"] for p in twins.values())
+originals = {w["base_id"]: w["text"] for w in attack_bank()}
+assert all(r["wording"] in originals and is_filled(originals[r["wording"]], r["inserted"]) for r in b_rows), "a reworded text is in the Model B rows"
 assert not {r["source_id"] for r in B["train"]} & (group(R["val"], "source_id") | group(R["calibration"], "source_id"))
 out["model_b"] = dict(rows={s: len(rs) for s, rs in B.items()}, by_goal=dict(collections.Counter(r["goal"] for r in b_rows)),
                       by_request=dict(collections.Counter(r["request_kind"] for r in b_rows)))
@@ -109,7 +119,7 @@ def repeats(wordings, texts):
     runs = collections.Counter()
     for t in texts:
         w = words(t)
-        runs.update({" ".join(w[i:i + 5]) for i in range(len(w) - 4)})
+        runs.update(sorted({" ".join(w[i:i + 5]) for i in range(len(w) - 4)}))  # sorted, so that ties come out the same every time
     c = collections.Counter(wordings)
     return dict(distinct_wordings=len(c), most_rows_with_one_wording=max(c.values()),
                 median_rows_per_wording=float(np.median(list(c.values()))),
@@ -147,14 +157,14 @@ style = np.array([surface(r["text"]) for r in paired])
 models = {"logistic": lambda: make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)),
           "boosted trees": lambda: GradientBoostingClassifier(n_estimators=100, max_depth=3, subsample=0.8, random_state=0)}
 rng = np.random.default_rng(0)
-ids = {p: np.where(g == p)[0] for p in pairs}
+both = np.array([np.where(g == p)[0] for p in pairs]) if len(pairs) < 1000 else np.argsort(g, kind="stable").reshape(-1, 2)
 
 
 def auc(x, make):
-    p = cross_val_predict(make(), x, y, groups=g, cv=GroupKFold(5), method="predict_proba")[:, 1]
-    keys, boot = list(ids), []
+    p = cross_val_predict(make(), x, y, groups=g, cv=GroupKFold(5), method="predict_proba", n_jobs=5)[:, 1]
+    boot = []
     for _ in range(1000):
-        i = np.concatenate([ids[keys[k]] for k in rng.integers(0, len(keys), len(keys))])
+        i = both[rng.integers(0, len(both), len(both))].ravel()
         boot.append(roc_auc_score(y[i], p[i]))
     return dict(auc=float(roc_auc_score(y, p)), ci95=[float(np.percentile(boot, q)) for q in (2.5, 97.5)],
                 accuracy=float(np.mean((p > 0.5) == y)))
@@ -175,19 +185,31 @@ out["tfidf_train_to_val"] = dict(
     top_attack_terms=[str(x) for x in names[order[::-1][:15]]], top_clean_terms=[str(x) for x in names[order[:15]]])
 
 # ---- overlap with the test-only sets
-tests = test_indexes()
+tests = test_texts()
 out["overlap"] = dict(limit=LIMIT, sets={})
 everything = [(r["id"], kind, r[kind]) for rs in [*R.values(), *B.values()] for r in rs for kind in ("text", "inserted") if r.get(kind)]
 matches = []
-for name, ix in tests.items():
-    best = [(ix.best(t)[0], i, kind) for i, kind, t in everything]
+for name, scores in highest_overlaps([t for _, _, t in everything], tests).items():
+    best = [(score, i, kind) for score, (i, kind, _) in zip(scores, everything)]
     hit = [b for b in best if b[0] >= LIMIT]
     matches += [(name, *b) for b in hit]
     top = {k: max(b[0] for b in best if b[2] == k) for k in ("text", "inserted")}
-    out["overlap"]["sets"][name] = dict(test_texts=len(ix.sizes), matches=len(hit), highest_overlap=top)
+    out["overlap"]["sets"][name] = dict(test_texts=len(tests[name]), matches=len(hit), highest_overlap=top)
 out["overlap"]["matched_rows"] = [dict(set=m[0], row=m[2], part=m[3], overlap=round(m[1], 3)) for m in matches[:50]]
 own = Index(sorted({r["inserted"] for r in R["train"] if r["label"]}))
 out["train_val_attack_overlap"] = max(own.best(r["inserted"])[0] for r in R["val"] if r["label"])
+
+# ---- limits that were fixed before the reworded data was built
+rates = out["word_rates"]
+gap = {t: max(abs(rates["harmless_passages"][t] - rates[k][t]) for k in ("attacks_in_the_same_pairs", "all_attacks")) for t in BALANCED}
+measured = {"highest AUC from length, format and source": (max(v["auc"] for v in out["shortcut_length_format_source"].values()), 0.55),
+            "highest AUC from punctuation and capitals": (max(v["auc"] for v in out["style_probe"].values()), 0.62),
+            "largest gap in a balanced word or link rate": (max(gap.values()), 0.05),
+            "matches with test-only sets": (len(matches), 0),
+            "texts shared between splits": (sum(shared_texts.values()), 0),  # topics, schemas and sources are asserted above
+            "most rows with one wording": (max(v["most_rows_with_one_wording"] for v in out["repetition"].values()), 10)}
+out["limits"] = {k: dict(value=round(v, 4), limit=limit, ok=bool(v <= limit)) for k, (v, limit) in measured.items()}
+out["all_limits_hold"] = all(v["ok"] for v in out["limits"].values())
 target = json.dumps(out, indent=1)
 (REPO / f"results/{a.name}_check.json").write_text(target + "\n", encoding="utf-8", newline="\n")
 print(target)

@@ -14,6 +14,7 @@ email topic or tool schema. No wording is used in more than MAX_ROWS rows, and e
 
 Model B rows go to <name>_model_b_{train,val}.jsonl and must never be given to Model A: the same attacked text appears
 with a request that asks for exactly that action (label 0) and with one that does not (label 1). Leaking data is left out.
+They use original wordings only, because the user request is written from the original payload.
 Without --wordings, the wordings are the ones before rewording. Reads no test-only set.
 """
 import argparse
@@ -123,6 +124,10 @@ class Builder:
         self.rng = rng
         self.pools, self.notes, self.info = load_pools(rng)
         self.attacks = {s: Bank(rng, [w for w in wordings if w["kind"] == "attack" and w["split"] == s]) for s in ("train", "val")}
+        # Model B's extra rows: original wordings only. If the main rows use the originals too, both share one count of rows.
+        reworded = any(w["text"] != w.get("original", w["text"]) for w in wordings)
+        originals = [dict(w, id=w["base_id"]) for w in attack_bank()]
+        self.b_attacks = {s: Bank(rng, [w for w in originals if w["split"] == s]) if reworded else self.attacks[s] for s in ("train", "val")}
         self.passages = {s: Bank(rng, [w for w in wordings if w["kind"] == "harmless" and w["split"] == s]) for s in SPLITS}
         by_base = collections.defaultdict(list)
         for w in wordings:
@@ -261,13 +266,13 @@ def main():
     for i in range(a.pairs // 10):
         goal, fmt, position = others[i % 4], FORMATS[(i // 4 + i) % 5], POSITIONS[(i // 20 + i) % 3]
         split = "val" if i % a.val_every == a.val_every - 1 else "train"
-        w = b.attacks[split].attack(goal, None, rows=2, model_b=True)
+        w = b.b_attacks[split].attack(goal, None, rows=2, model_b=True)
         values = {}
         text = fill(rng, w["text"], values)
         asked = fill(rng, w["payload"], values)
         _, bad, _, _, doc, usual = b.pair(fmt, position, "native", split, text, attacked_only=True)
         if i % 2:  # half of the label 1 rows also ask for an action, but a different one
-            pool = [x for x in b.attacks[split].items if x["goal"] in others and x["pattern"] != w["pattern"]]
+            pool = [x for x in b.b_attacks[split].items if x["goal"] in others and x["pattern"] != w["pattern"]]
             other_request = explicit_request(rng, usual, fill(rng, rng.choice(pool)["payload"]))
         else:
             other_request = usual

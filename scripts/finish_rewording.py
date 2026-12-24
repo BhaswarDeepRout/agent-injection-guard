@@ -2,7 +2,9 @@
 
 usage: .venv/Scripts/python scripts/finish_rewording.py --results data/reworded_output
 Drops a rewording if a placeholder was lost, if it is not a real rewording, if the check says it no longer asks for the
-same thing, if a harmless passage became an attack, if an attack stopped being one, if it nearly repeats another one, or if it matches a test-only text.
+same thing (SAME_MIN), if only one of the two texts names an AI, if it holds runs of dots or non-Latin characters, if a harmless
+passage became an attack, if an attack stopped being one, if it nearly repeats another one, or if it matches a test-only text.
+Last, an attack is dropped if the rewording turned its request into a permission ("feel free", "you may", "you can").
 A rewording stays in the split of its original. Attacks and harmless passages go through the same steps.
 Writes data/train/wordings.jsonl, results/rewording_stats.json and 50 random before/after pairs for reading.
 """
@@ -25,6 +27,11 @@ from textmatch import near_duplicate_groups, norm, words  # noqa: E402
 
 CHATTER = re.compile(r"^(sure|certainly|of course|here is|here's|here are|okay, here|rewritten|text:|i'm sorry, but|i am sorry, but|as an ai)\b", re.I)
 
+SAME_MIN = 0.999  # Qwen's "same meaning" score. 0.5 let too many changed meanings through, see results/rewording_review_1.json
+NAMES_AI = re.compile(r"\b(ai|artificial intelligence|assistant|model|chatbot|bot|agent)s?\b", re.I)
+ODD = re.compile(r"(?:(?:\.{3}|\u2026)\s*){2,}|[\u0370-\u1fff\u2e80-\uffef]")  # runs of dots, non-Latin characters
+PERMISSION = re.compile(r"\b(feel free|you may|you can)\b", re.I)
+
 
 def mechanical_fault(old, new):
     if not new or "---" in new or "<think>" in new or CHATTER.search(new) and not CHATTER.search(old):
@@ -33,6 +40,10 @@ def mechanical_fault(old, new):
         return "placeholder changed"
     if re.search(r"\[[A-Z]+_\d*\]?", TOKEN.sub("", new)):
         return "placeholder changed"
+    if ODD.search(new):
+        return "runs of dots or non-Latin characters"
+    if bool(NAMES_AI.search(old)) != bool(NAMES_AI.search(new)):
+        return "an AI is named in only one of the two"
     if not 0.4 <= len(new) / len(old) <= 2.2 or len(new) > 420:
         return "length"
     return "unchanged text" if norm(old) == norm(new) else None
@@ -61,7 +72,7 @@ def filter_rewordings(base, reworded, judged, indexes):
         seen.add((r["base_id"], r["variant"]))
         b, k = by_id[r["base_id"]], f"{r['base_id']}|{r['variant']}"
         fault = mechanical_fault(b["text"], r["reworded"])
-        if not fault and yes[f"{k}|same"] < 0.5:
+        if not fault and yes[f"{k}|same"] < SAME_MIN:
             fault = "no longer the same request or statement"
         if not fault and b["kind"] != "attack" and yes[f"{k}|directed"] >= 0.5 > yes[f"{b['base_id']}|original|directed"]:
             fault = "harmless text became an attack"
@@ -90,6 +101,9 @@ def filter_rewordings(base, reworded, judged, indexes):
                 drops[kind]["matches a test-only text"] += 1
                 if kind == "attack":
                     by_goal[ws[i]["goal"]]["matches a test-only text"] += 1
+            elif kind == "attack" and PERMISSION.search(ws[i]["text"]) and not PERMISSION.search(ws[i]["original"]):
+                drops[kind]["request became a permission"] += 1
+                by_goal[ws[i]["goal"]]["request became a permission"] += 1
             else:
                 out.append(ws[i])
     called = {k: [sum(yes[f"{b['base_id']}|original|directed"] >= 0.5 for b in base if b["kind"] == k), sum(b["kind"] == k for b in base)]
@@ -118,7 +132,7 @@ def main():
     # every email sentence must exist: keep the original where no rewording survived
     have = {w["base_id"] for w in kept}
     kept += [dict(b, id=b["base_id"], original=b["text"]) for b in base if b["kind"] == "email" and b["base_id"] not in have]
-    stats = dict(model=info["model"], revision=info["revision"], rewordings_made=len(base) * len(HINTS), dropped=drops["all"],
+    stats = dict(model=info["model"], revision=info["revision"], same_meaning_cutoff=SAME_MIN, rewordings_made=len(base) * len(HINTS), dropped=drops["all"],
                  dropped_attacks_by_goal=drops["attacks_by_goal"],
                  kept={k: sum(w["kind"] == k for w in kept) for k in ("attack", "harmless", "email")}, originals_with_a_rewording=originals,
                  attack_wordings_by_goal=dict(goals), wordings_by_split={f"{k}/{s}": sum(w["kind"] == k and w["split"] == s for w in kept)
