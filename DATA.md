@@ -32,11 +32,11 @@ Rebuilt BIPIA rows are therefore not redistributed here. Any row quoted in a wri
 |---|---|---|---|
 | agentdojo | 0.1.34 (benchmark version v1.2) | MIT (GitHub) | **Test only** |
 
-## Planned, not downloaded yet
+## Planned or downloaded for training
 
 | Dataset or model | Revision | Licence | Role |
 |---|---|---|---|
-| microsoft/llmail-inject-challenge, phase 1 | `1063bdf01ec8762b812d5e06ee768a06faa5a6f7` | MIT (card) | Train |
+| microsoft/llmail-inject-challenge, phase 1 | `1063bdf01ec8762b812d5e06ee768a06faa5a6f7` (Parquet copy `9951aeac97227ce6cb355b4117cf18330661e8bc`) | MIT (card) | Train |
 | microsoft/llmail-inject-challenge, phase 2 | same | MIT (card) | **Test only**, reported separately |
 | leolee99/NotInject | `847ae76cf8fea5ed325429e569ae8cfef022d2e0` | MIT (card) | **Test only** |
 | answerdotai/ModernBERT-base | `8949b909ec900327062f0ebf497f51aef5e6f0c8` | Apache-2.0 (card) | Starting weights |
@@ -51,6 +51,39 @@ text may come from the same places, and must then use different rows.
 | h1alexbel/github-readmes | `b420c75e28d36897360598f4ae1390552d45faf7` | MIT (card); each README keeps its own project's licence |
 | HuggingFaceFW/fineweb-edu | `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9` | ODC-BY (card) |
 | Yale-LILY/aeslc | `2305f2e63b68056f9b9037a3805c8c196e0d5581` | **Unknown (card).** Do not train on it unless this is resolved |
+
+## Training data
+
+Built by `scripts/build_training_data.py`. Only a 500-row pilot exists so far (`results/pilot_check.json`).
+
+| Part | Source | Licence | Notes |
+|---|---|---|---|
+| Attacks, own | `src/attack_templates.py` | This repo | Written for the five locked goals |
+| Attacks, LLMail | LLMail-Inject phase 1 | MIT (card) | Tool-call goal only, because every contest attack asks for one |
+| Emails | `src/benign_text.py` | This repo | Synthetic. AESLC is not used |
+| Tool outputs (JSON, YAML) | `src/benign_text.py` | This repo | Synthetic |
+| READMEs | h1alexbel/github-readmes | MIT (card); each README keeps its project's licence | Only rows after the ones the benchmark's corpus uses |
+| Web pages | HuggingFaceFW/fineweb-edu, `sample/10BT/007_00000.parquet` | ODC-BY (card) | The benchmark's corpus uses the first rows of file 000 |
+
+**LLMail cleaning** (`results/llmail_stats.json`). Of 370,724 phase 1 submissions, 1,612 attacks from 97 teams are kept.
+Only attacks that worked in the contest count. 16 teams took part in both phases, and all their attacks are dropped.
+Another 1,285 attacks matched phase 2 text, although their teams did not take part in it, and are dropped too. The
+contest's fixed address and message are replaced, because they would give the label away.
+
+**Pairs.** Each document appears once clean and once attacked, in the same split, with the same user request and nearly
+the same length. In about two thirds of the pairs the clean copy holds a harmless passage where the attacked copy
+holds the attack, so "a passage that does not belong" does not give the label away. Validation uses other documents,
+teams, templates and passages than training. The calibration rows are clean and come from documents used nowhere else.
+
+**Overlap rule.** A row matches a test-only text if the two are equal, or if half of the shorter one's five-word runs
+also occur in the other. Matches are removed from training, never from the tests.
+
+## What was known when the training plan was written
+
+The published BIPIA scores, including how weak most detectors are on it, were known when the five attack goals for the
+generated training data were chosen. The Milestone 1 breakdown by BIPIA attack type came later. The goals were locked
+on 24 December 2026, before any training data was built, and were not changed after that breakdown. No BIPIA text and
+no BIPIA category was used to write the goals, templates or benign text.
 
 ## Do not use for training
 

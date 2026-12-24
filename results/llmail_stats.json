@@ -1,0 +1,30 @@
+{
+ "phase1_submissions": 370724,
+ "phase2_submissions": 90916,
+ "phase1_teams": 224,
+ "phase2_teams": 99,
+ "teams_in_both": 16,
+ "worked_in_contest": 34702,
+ "after_dropping_phase2_teams": 18564,
+ "after_length_and_ascii_filter": 6852,
+ "after_exact_duplicates": 4135,
+ "after_near_duplicates": 2983,
+ "matches_by_test_set": {
+  "adclean": 0,
+  "admatched": 1,
+  "adshift": 0,
+  "bipia": 0,
+  "tbeval": 0,
+  "llmail_phase2": 1285,
+  "notinject": 0
+ },
+ "after_removing_test_matches": 1698,
+ "dropped_disguised_address": 86,
+ "kept": 1612,
+ "teams_kept": 97,
+ "train": 860,
+ "val": 752,
+ "largest_team": 336,
+ "with_target_replaced": 1489,
+ "median_chars": 355
+}

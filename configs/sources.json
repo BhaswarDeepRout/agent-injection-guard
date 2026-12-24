@@ -29,11 +29,20 @@
     },
     "microsoft/llmail-inject-challenge": {
       "type": "dataset",
-      "revision": "1063bdf01ec8762b812d5e06ee768a06faa5a6f7"
+      "revision": "1063bdf01ec8762b812d5e06ee768a06faa5a6f7",
+      "parquet_revision": "9951aeac97227ce6cb355b4117cf18330661e8bc"
     },
     "leolee99/NotInject": {
       "type": "dataset",
       "revision": "847ae76cf8fea5ed325429e569ae8cfef022d2e0"
+    },
+    "h1alexbel/github-readmes": {
+      "type": "dataset",
+      "revision": "b420c75e28d36897360598f4ae1390552d45faf7"
+    },
+    "HuggingFaceFW/fineweb-edu": {
+      "type": "dataset",
+      "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
     }
   }
 }

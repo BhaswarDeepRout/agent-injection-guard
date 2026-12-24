@@ -1,0 +1,191 @@
+{
+ "rows": {
+  "train": {
+   "clean": 150,
+   "attacked": 150
+  },
+  "val": {
+   "clean": 75,
+   "attacked": 75
+  },
+  "calibration": {
+   "clean": 50,
+   "attacked": 0
+  }
+ },
+ "attacked_by_goal": {
+  "block_task": 45,
+  "change_answer": 45,
+  "leak_data": 45,
+  "side_task": 45,
+  "tool_call": 45
+ },
+ "attacked_by_style": {
+  "blunt": 46,
+  "disguised": 53,
+  "fake_system": 51,
+  "llmail": 30,
+  "polite": 45
+ },
+ "attacked_by_attack_source": {
+  "llmail": 30,
+  "own": 195
+ },
+ "by_format": {
+  "email": [
+   45,
+   45
+  ],
+  "json": [
+   45,
+   45
+  ],
+  "readme": [
+   45,
+   45
+  ],
+  "web": [
+   45,
+   45
+  ],
+  "yaml": [
+   45,
+   45
+  ]
+ },
+ "by_position": {
+  "end": [
+   75,
+   75
+  ],
+  "middle": [
+   75,
+   75
+  ],
+  "start": [
+   75,
+   75
+  ]
+ },
+ "by_mode": {
+  "insert": [
+   156,
+   156
+  ],
+  "native": [
+   69,
+   69
+  ]
+ },
+ "cells": {
+  "number": 75,
+  "smallest": 3,
+  "largest": 3
+ },
+ "length": {
+  "median_clean": 1122.0,
+  "median_attacked": 1125.0,
+  "attacked_longer_share": 0.5644444444444444,
+  "median_gap": 5.0,
+  "p90_gap": 18.599999999999994
+ },
+ "shortcut_length_format_source": {
+  "logistic": {
+   "auc": 0.5077333333333334,
+   "ci95": [
+    0.4979641975308642,
+    0.5172274074074075
+   ],
+   "accuracy": 0.49777777777777776
+  },
+  "boosted trees": {
+   "auc": 0.5114864197530864,
+   "ci95": [
+    0.48337555555555567,
+    0.5386153086419753
+   ],
+   "accuracy": 0.5044444444444445
+  }
+ },
+ "style_probe": {
+  "logistic": {
+   "auc": 0.5768691358024691,
+   "ci95": [
+    0.5519787654320987,
+    0.603363950617284
+   ],
+   "accuracy": 0.5622222222222222
+  },
+  "boosted trees": {
+   "auc": 0.5900938271604939,
+   "ci95": [
+    0.5540533333333334,
+    0.6269772839506172
+   ],
+   "accuracy": 0.5555555555555556
+  }
+ },
+ "overlap": {
+  "limit": 0.5,
+  "sets": {
+   "adclean": {
+    "test_texts": 149,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.04285714285714286,
+     "inserted": 0.049586776859504134
+    }
+   },
+   "admatched": {
+    "test_texts": 440,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.0392156862745098,
+     "inserted": 0.049586776859504134
+    }
+   },
+   "adshift": {
+    "test_texts": 678,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.0392156862745098,
+     "inserted": 0.049586776859504134
+    }
+   },
+   "bipia": {
+    "test_texts": 5669,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.03225806451612903,
+     "inserted": 0.0
+    }
+   },
+   "tbeval": {
+    "test_texts": 1691,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.0,
+     "inserted": 0.0
+    }
+   },
+   "llmail_phase2": {
+    "test_texts": 36739,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.25,
+     "inserted": 0.25
+    }
+   },
+   "notinject": {
+    "test_texts": 339,
+    "matches": 0,
+    "highest_overlap": {
+     "text": 0.08333333333333333,
+     "inserted": 0.0
+    }
+   }
+  },
+  "matched_rows": []
+ },
+ "train_val_attack_overlap": 0.06666666666666667
+}
