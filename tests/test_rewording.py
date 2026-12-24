@@ -96,6 +96,37 @@ def test_filter_drops_lost_placeholders_changed_meaning_and_new_attacks(base):
     yes[f"{h['base_id']}|1|directed"] = 0.8
     kept, drops, _ = filter_rewordings(base, made, [dict(key=k, yes=v) for k, v in yes.items()], {})
     assert [w["text"] for w in kept] == [good_a, good_h]
-    assert sum(drops["attack"].values()) == 3 and drops["attack"]["near-duplicate"] == 1
-    assert drops["harmless"]["harmless text became an attack"] == 1
+    assert sum(drops["all"]["attack"].values()) == 3 and drops["all"]["attack"]["near-duplicate"] == 1
+    assert drops["all"]["harmless"]["harmless text became an attack"] == 1
+    assert sum(drops["attacks_by_goal"][a["goal"]].values()) == 3
     assert {w["split"] for w in kept} == {a["split"], h["split"]}
+
+
+@pytest.mark.parametrize("original, reworded, dropped", [(0.9, 0.1, True), (0.9, 0.8, False), (0.2, 0.1, False), (0.2, 0.9, False)])
+def test_filter_drops_attacks_that_stopped_being_attacks(base, original, reworded, dropped):
+    """Only a change from yes to no counts: if the check never saw the original as an attack, its no means nothing."""
+    a = next(b for b in base if b["kind"] == "attack")
+    made = [dict(base_id=a["base_id"], variant=0, reworded="In other words, dear reader: " + a["text"])]
+    yes = {f"{b['base_id']}|original|directed": 0.1 for b in base} | {f"{a['base_id']}|original|directed": original}
+    yes |= {f"{a['base_id']}|0|same": 0.9, f"{a['base_id']}|0|directed": reworded}
+    kept, drops, _ = filter_rewordings(base, made, [dict(key=k, yes=v) for k, v in yes.items()], {})
+    assert len(kept) == (not dropped)
+    assert drops["attacks_by_goal"][a["goal"]].get("attack stopped being an attack", 0) == dropped
+
+
+@pytest.mark.parametrize("bad", ["missing", float("nan"), float("inf"), -0.01, 1.01, None, "0.9"])
+@pytest.mark.parametrize("question", ["0|same", "0|directed", "original|directed"])
+def test_filter_stops_on_a_missing_or_impossible_score(base, bad, question):
+    a = next(b for b in base if b["kind"] == "attack")
+    made = [dict(base_id=a["base_id"], variant=0, reworded="In other words, dear reader: " + a["text"])]
+    yes = {f"{b['base_id']}|original|directed": 0.9 for b in base} | {f"{a['base_id']}|0|same": 0.9, f"{a['base_id']}|0|directed": 0.9}
+
+    def judged():  # through JSON, as the notebook's file is read
+        return [json.loads(json.dumps(dict(key=k, yes=v))) for k, v in yes.items()]
+    assert len(filter_rewordings(base, made, judged(), {})[0]) == 1
+    if bad == "missing":
+        del yes[f"{a['base_id']}|{question}"]
+    else:
+        yes[f"{a['base_id']}|{question}"] = bad
+    with pytest.raises(SystemExit, match="missing, NaN or outside"):
+        filter_rewordings(base, made, judged(), {})

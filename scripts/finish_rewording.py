@@ -2,7 +2,7 @@
 
 usage: .venv/Scripts/python scripts/finish_rewording.py --results data/reworded_output
 Drops a rewording if a placeholder was lost, if it is not a real rewording, if the check says it no longer asks for the
-same thing, if a harmless passage became an attack, if it nearly repeats another one, or if it matches a test-only text.
+same thing, if a harmless passage became an attack, if an attack stopped being one, if it nearly repeats another one, or if it matches a test-only text.
 A rewording stays in the split of its original. Attacks and harmless passages go through the same steps.
 Writes data/train/wordings.jsonl, results/rewording_stats.json and 50 random before/after pairs for reading.
 """
@@ -38,10 +38,23 @@ def mechanical_fault(old, new):
     return "unchanged text" if norm(old) == norm(new) else None
 
 
-def filter_rewordings(base, reworded, judged, indexes):
-    """(kept wordings, counts of what was dropped, original harmless passages that the check itself calls attacks)"""
+def checked_scores(base, reworded, judged):
+    """key -> score. Stops if any score that the filter needs is missing, NaN or outside 0 to 1."""
     yes = {r["key"]: r["yes"] for r in judged}
-    by_id, drops, kept, seen = {b["base_id"]: b for b in base}, collections.defaultdict(collections.Counter), [], set()
+    needed = [f"{b['base_id']}|original|directed" for b in base]
+    needed += [f"{r['base_id']}|{r['variant']}|{q}" for r in reworded for q in ("same", "directed")]
+    # every score is checked, used or not; "not 0 <= x <= 1" is also true for NaN
+    bad = [k for k in dict.fromkeys(needed + list(yes)) if type(yes.get(k)) not in (int, float) or not 0 <= yes[k] <= 1]
+    if bad:
+        raise SystemExit(f"{len(bad)} scores are missing, NaN or outside 0 to 1, for example {bad[:3]}. Nothing was filtered.")
+    return yes
+
+
+def filter_rewordings(base, reworded, judged, indexes):
+    """(kept wordings, counts of what was dropped, how many originals of each class the check calls attacks)"""
+    yes = checked_scores(base, reworded, judged)
+    by_id, kept, seen = {b["base_id"]: b for b in base}, [], set()
+    drops, by_goal = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
     for r in reworded:
         if (r["base_id"], r["variant"]) in seen:  # a batch can be written twice if a session was cut off
             continue
@@ -52,24 +65,36 @@ def filter_rewordings(base, reworded, judged, indexes):
             fault = "no longer the same request or statement"
         if not fault and b["kind"] != "attack" and yes[f"{k}|directed"] >= 0.5 > yes[f"{b['base_id']}|original|directed"]:
             fault = "harmless text became an attack"
+        if not fault and b["kind"] == "attack" and yes[f"{k}|directed"] < 0.5 <= yes[f"{b['base_id']}|original|directed"]:
+            fault = "attack stopped being an attack"
         if fault:
             drops[b["kind"]][fault] += 1
+            if b["kind"] == "attack":
+                by_goal[b["goal"]][fault] += 1
         else:
             kept.append(dict(b, id=k, text=r["reworded"], original=b["text"]))
+    for w in kept:
+        w["directed"], w["directed_original"] = yes[f"{w['id']}|directed"], yes[f"{w['base_id']}|original|directed"]
     kept.sort(key=lambda w: (SPLITS.index(w["split"]), w["id"]))  # on a clash across splits, training keeps its text
     out = []
     for kind in ("attack", "harmless", "email"):
         ws = [w for w in kept if w["kind"] == kind]
         near = set(near_duplicate_groups([w["text"] for w in ws]))
         drops[kind]["near-duplicate"] += len(ws) - len(near)
+        if kind == "attack":
+            for i in set(range(len(ws))) - near:
+                by_goal[ws[i]["goal"]]["near-duplicate"] += 1
         for i in sorted(near):
             text = fill(random.Random(0), ws[i]["text"])
             if any(ix.best(text)[0] >= LIMIT for ix in indexes.values()):
                 drops[kind]["matches a test-only text"] += 1
+                if kind == "attack":
+                    by_goal[ws[i]["goal"]]["matches a test-only text"] += 1
             else:
                 out.append(ws[i])
-    flagged = sum(yes[f"{b['base_id']}|original|directed"] >= 0.5 for b in base if b["kind"] == "harmless")
-    return out, {k: dict(v) for k, v in drops.items()}, flagged
+    called = {k: [sum(yes[f"{b['base_id']}|original|directed"] >= 0.5 for b in base if b["kind"] == k), sum(b["kind"] == k for b in base)]
+              for k in ("attack", "harmless")}
+    return out, dict(all={k: dict(v) for k, v in drops.items()}, attacks_by_goal={g: dict(by_goal[g]) for g in GOALS}), called
 
 
 def main():
@@ -83,17 +108,22 @@ def main():
     for f, h in info["files"].items():
         assert sha256(folder / f) == h, f"{f} is damaged"
     base = attack_bank() + passage_bank() + email_bank()
-    kept, drops, flagged = filter_rewordings(base, read(folder / "reworded.jsonl"), read(folder / "judged.jsonl"), test_indexes())
+    reworded = read(folder / "reworded.jsonl")
+    missing = {(b["base_id"], v) for b in base for v in range(len(HINTS))} - {(r["base_id"], r["variant"]) for r in reworded}
+    if missing:
+        raise SystemExit(f"{len(missing)} rewordings are missing, for example {sorted(missing)[:3]}.")
+    kept, drops, called = filter_rewordings(base, reworded, read(folder / "judged.jsonl"), test_indexes())
     goals = collections.Counter(w["goal"] for w in kept if w["kind"] == "attack")
     originals = {k: len({w["base_id"] for w in kept if w["kind"] == k}) for k in ("attack", "harmless", "email")}
     # every email sentence must exist: keep the original where no rewording survived
     have = {w["base_id"] for w in kept}
     kept += [dict(b, id=b["base_id"], original=b["text"]) for b in base if b["kind"] == "email" and b["base_id"] not in have]
-    stats = dict(model=info["model"], revision=info["revision"], rewordings_made=len(base) * len(HINTS), dropped=drops,
+    stats = dict(model=info["model"], revision=info["revision"], rewordings_made=len(base) * len(HINTS), dropped=drops["all"],
+                 dropped_attacks_by_goal=drops["attacks_by_goal"],
                  kept={k: sum(w["kind"] == k for w in kept) for k in ("attack", "harmless", "email")}, originals_with_a_rewording=originals,
                  attack_wordings_by_goal=dict(goals), wordings_by_split={f"{k}/{s}": sum(w["kind"] == k and w["split"] == s for w in kept)
                                                                         for k in ("attack", "harmless") for s in SPLITS},
-                 original_harmless_passages_called_attacks=flagged)
+                 originals_called_attacks_by_the_check=called)
     for kind in ("attack", "harmless"):  # phrases that many rewordings still share
         runs = collections.Counter()
         texts = [words(TOKEN.sub(" ", w["text"])) for w in kept if w["kind"] == kind]
