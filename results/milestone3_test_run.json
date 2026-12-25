@@ -1,0 +1,67 @@
+{
+ "date": "2026-12-25",
+ "machine": "Kaggle, two Tesla T4",
+ "gpu_hours_used": 0.06,
+ "note": "A small part of the data, to test saving and continuing and to measure the speed. Its scores mean nothing.",
+ "runs": {
+  "A_seed0": {
+   "status": "done",
+   "stopped_and_continued_at_step": 8,
+   "train_loss": 0.7117857270770602,
+   "validation_loss": 0.6775200808688981,
+   "speed": {
+    "train_windows": 627,
+    "train_seconds": 14.167183637619019,
+    "eval_windows": 324,
+    "eval_seconds": 2.9558703899383545
+   },
+   "windows": {
+    "training": 819,
+    "validation": 324,
+    "calibration": 172
+   },
+   "rows": {
+    "train": 788,
+    "val": 261,
+    "calibration": 133
+   }
+  },
+  "B_seed0": {
+   "status": "done",
+   "stopped_and_continued_at_step": 8,
+   "train_loss": 0.7584723371608804,
+   "validation_loss": 0.7006614108223491,
+   "speed": {
+    "train_windows": 703,
+    "train_seconds": 15.488429307937622,
+    "eval_windows": 423,
+    "eval_seconds": 4.114399433135986
+   },
+   "windows": {
+    "training": 895,
+    "validation": 423,
+    "calibration": 172
+   },
+   "rows": {
+    "train": 868,
+    "val": 341,
+    "calibration": 133
+   }
+  }
+ },
+ "measured_plan": {
+  "hours_per_run": {
+   "A_seed0": 0.41,
+   "B_seed0": 0.44,
+   "A_seed1": 0.41,
+   "B_seed1": 0.44,
+   "A_seed2": 0.41,
+   "B_seed2": 0.44,
+   "A_original_wordings": 0.41,
+   "A_no_hard_negatives": 0.41,
+   "A_no_json_yaml": 0.28,
+   "A_no_own_attacks": 0.13
+  },
+  "session_hours": 1.92
+ }
+}

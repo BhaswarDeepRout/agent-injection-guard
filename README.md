@@ -18,7 +18,7 @@ others.
 | 0. Setup | Finished | `configs/` |
 | 1. Test sets and baselines: the test sets are rebuilt and frozen, and 15 published detectors are scored on them | Finished | [results/baselines.md](results/baselines.md) |
 | 2. Training data: built, balanced and checked for leaks | Finished on 25 December 2026 | [DATA.md](DATA.md), [results/full_check.json](results/full_check.json) |
-| 3. Train the detector | Next | |
+| 3. Train the detector | Running | [results/milestone3_test_run.json](results/milestone3_test_run.json) |
 
 Every number that appears here later will come from a script in this repo that reads a saved file in `results/`.
 
