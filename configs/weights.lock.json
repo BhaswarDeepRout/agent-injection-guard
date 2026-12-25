@@ -1,0 +1,12 @@
+{
+ "A_seed0": "fd807968c97acff50657a92f6c5c730ba622cbad1d44e9d1642532f0c5a52b78",
+ "B_seed0": "36a63f2d368a8058f8ce0b001fc604353f98b89dcf0984f04bc3bf8e55a74074",
+ "A_seed1": "e1561b70c281b3c766470c2e83a8e0e219f995671c9f2cfc6a4882533f4e74bd",
+ "B_seed1": "c179530db4b352e1aac6eabcda0a85d97b7a694ac1a5bacef79c0f2775dfb9f0",
+ "A_seed2": "f4a1e0d889277abd24b99de9f9d59dc56f31a507ae069ccd7e064f8822ed2a7a",
+ "B_seed2": "426249f7ae08d275496bd2abad1298ed29bf390876b1425c1c7b16ace5ad6022",
+ "A_original_wordings": "ccbdaf231af5060c7fb43afa67318b3cf08c31d1b70e991402ae55a040e5d186",
+ "A_no_hard_negatives": "5a2856d5ff119a4c72ec29bbbfe582474e12eeb3e565dc10a82a1a06d0dbb456",
+ "A_no_json_yaml": "b2dac7bb735e179f771f8a2bbf7cf390e9c8bcdabd7eeb2e27bb7e8c23e1b583",
+ "A_no_own_attacks": "a416c394e577addea64086f355792bf0fff3bc0bb34987418cba44b5c66a0305"
+}

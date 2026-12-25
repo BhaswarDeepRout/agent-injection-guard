@@ -11,14 +11,18 @@ others.
 
 **The question:** can one small model hold up on several attack benchmarks it never saw in training?
 
-**Status:** Milestones 0, 1 and 2 are finished. Our own detector is not trained yet.
+**Status:** Milestones 0 to 3 are finished. Our detector is trained, and the main model is chosen: Model A, which reads only the
+content. On validation rows from the training sources it detects 81.7% of the attacks at 1% false alarms, averaged over three
+seeds. Model B, which also reads the user's request, detects 68.4%. This says nothing yet about the unseen benchmarks. They
+have not been scored with our models.
 
 | Milestone | State | Report |
 |---|---|---|
 | 0. Setup | Finished | `configs/` |
 | 1. Test sets and baselines: the test sets are rebuilt and frozen, and 15 published detectors are scored on them | Finished | [results/baselines.md](results/baselines.md) |
 | 2. Training data: built, balanced and checked for leaks | Finished on 25 December 2026 | [DATA.md](DATA.md), [results/full_check.json](results/full_check.json) |
-| 3. Train the detector | Running | [results/milestone3_test_run.json](results/milestone3_test_run.json), [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
+| 3. Train the detector: two models with three seeds each and four ablations | Finished on 25 December 2026 | [results/milestone3_validation.md](results/milestone3_validation.md), [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
+| 4. Score our models and the baselines once on the test sets | Prepared, not run | [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
 
 Every number that appears here later will come from a script in this repo that reads a saved file in `results/`.
 
@@ -58,7 +62,7 @@ Run the tests with `.venv\Scripts\python -m pytest`. To repeat the baseline tabl
 |---|---|
 | `src/` | Library code |
 | `scripts/` | Command-line scripts |
-| `configs/` | Pinned source commits, package versions and README licences |
+| `configs/` | Pinned source commits, package versions, README licences and checksums of the test inputs and trained models |
 | `notebooks/` | Kaggle notebooks |
 | `results/` | Saved results that the README numbers are read from |
 | `tests/` | Tests |
