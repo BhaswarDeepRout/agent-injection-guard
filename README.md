@@ -18,7 +18,7 @@ others.
 | 0. Setup | Finished | `configs/` |
 | 1. Test sets and baselines: the test sets are rebuilt and frozen, and 15 published detectors are scored on them | Finished | [results/baselines.md](results/baselines.md) |
 | 2. Training data: built, balanced and checked for leaks | Finished on 25 December 2026 | [DATA.md](DATA.md), [results/full_check.json](results/full_check.json) |
-| 3. Train the detector | Running | [results/milestone3_test_run.json](results/milestone3_test_run.json) |
+| 3. Train the detector | Running | [results/milestone3_test_run.json](results/milestone3_test_run.json), [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
 
 Every number that appears here later will come from a script in this repo that reads a saved file in `results/`.
 
@@ -63,5 +63,6 @@ Run the tests with `.venv\Scripts\python -m pytest`. To repeat the baseline tabl
 | `results/` | Saved results that the README numbers are read from |
 | `tests/` | Tests |
 | `DATA.md` | Every dataset and model: role, revision, licence |
+| `ANALYSIS_PLAN.md` | How the final result is decided, written before any validation result was opened |
 
 Datasets and model weights are never committed.
