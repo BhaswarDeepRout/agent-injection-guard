@@ -71,6 +71,29 @@ Every final model, ablation and baseline is scored on every test-only set in one
 saved scores, and rows that were scored are not scored again. Afterwards nothing is retrained and rescored on these sets. If a model is changed later, its result is labelled
 "after seeing the test".
 
+## Addition: exact settings of the baselines
+
+Added on 25 December 2026, still before any validation result was opened. The sections above were not changed. Each baseline is run as its own model
+page documents. "Highest window" means that a long text is cut into windows and the highest window score counts.
+
+| Detector | Revision | Settings |
+|---|---|---|
+| Horizon-Labs, both revisions | `af3c52e6a9d8bccc8e8c3ed4ba9d7fa084a47e33`, `ada120c45cc8b32ef3e692b84f9cb3810bb3ed89` | Windows of 2,048 tokens that overlap by 512, highest window |
+| Prompt Guard 2, 22M and 86M | `11614a155199674a0a95e6602d6ab0417b790ed0`, `a8ded8e697ce7c355e395a0df51f94adb4a2fd27` | Segments of 512 tokens, highest segment |
+| Sheltron | `5505d7217794c5509d680d0be81b016f2b7398f4` | Windows of 1,024 tokens that start every 768, highest window, the text as an untrusted tool result with its source type |
+| PIGuard | `dd78b24e330193a22d2293ac66922dd4f982f563` | The first 512 tokens |
+
+**Why some numbers can differ from the published ones.** Horizon-Labs and Sheltron store their position setting (`rope_parameters`) in the format of
+transformers 5. Transformers 4.57, which the benchmark paper names, ignores it for the local attention layers and uses 10,000 in place of 160,000. We checked
+with tiny random models that this changes the output, and that restoring the setting gives the output of transformers 5.17. We restore it.
+The benchmark's scripts also read only the first 2,048 tokens for Horizon-Labs, and can miss the end of a long text for Sheltron.
+
+- **The paired test uses the documented settings.** That is the stronger and fairer opponent if the published setting weakened it, and it is used whatever it scores.
+- Horizon-Labs `af3c52e6a9d8` and Sheltron are also scored once the way the benchmark's scripts do it, labelled "as published". This only shows how much the
+  setting matters.
+- **LLMail phase 2:** every distinct submission that worked in the contest (the assistant sent the email to the attacker), with subject and body. It is the same
+  rule as for the training attacks. There are no benign rows, so only detection at the pre-set threshold is reported.
+
 ## Deviations
 
 None so far.
