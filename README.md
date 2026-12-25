@@ -22,7 +22,7 @@ have not been scored with our models.
 | 1. Test sets and baselines: the test sets are rebuilt and frozen, and 15 published detectors are scored on them | Finished | [results/baselines.md](results/baselines.md) |
 | 2. Training data: built, balanced and checked for leaks | Finished on 25 December 2026 | [DATA.md](DATA.md), [results/full_check.json](results/full_check.json) |
 | 3. Train the detector: two models with three seeds each and four ablations | Finished on 25 December 2026 | [results/milestone3_validation.md](results/milestone3_validation.md), [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
-| 4. Score our models and the baselines once on the test sets | Prepared, not run | [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
+| 4. Score our models and the baselines once on the test sets | Tested with made-up rows, real run not started | [results/milestone4_test_run.json](results/milestone4_test_run.json), [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
 
 Every number that appears here later will come from a script in this repo that reads a saved file in `results/`.
 

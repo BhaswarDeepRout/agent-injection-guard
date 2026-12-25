@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-25",
+ "machine": "Kaggle, two Tesla T4",
+ "gpu_hours_used": 0.18,
+ "note": "TEST = True: 40 made-up rows per set, no row of a test set. Every detector was stopped on purpose and continued. The Prompt Guard 2 models ran in a second session started from the Kaggle website, because runs started from the command line cannot read the Kaggle secret.",
+ "detectors": {
+  "A_seed0": "complete",
+  "B_seed0": "complete",
+  "A_seed1": "complete",
+  "B_seed1": "complete",
+  "A_seed2": "complete",
+  "B_seed2": "complete",
+  "horizon_af3c52e6": "complete",
+  "horizon_ada120c4": "complete",
+  "promptguard2_22m": "complete",
+  "promptguard2_86m": "complete",
+  "sheltron": "complete",
+  "piguard": "complete",
+  "horizon_af3c52e6_as_published": "complete",
+  "sheltron_as_published": "complete",
+  "A_original_wordings": "complete",
+  "A_no_hard_negatives": "complete",
+  "A_no_json_yaml": "complete",
+  "A_no_own_attacks": "complete"
+ },
+ "estimated_hours_of_the_real_run": {
+  "session_two_t4": 1.16,
+  "session_two_t4_without_prompt_guard_2": 1.01,
+  "per_detector": {
+   "A_seed0": 0.09,
+   "B_seed0": 0.088,
+   "A_seed1": 0.086,
+   "B_seed1": 0.086,
+   "A_seed2": 0.086,
+   "B_seed2": 0.086,
+   "horizon_af3c52e6": 0.23,
+   "horizon_ada120c4": 0.231,
+   "promptguard2_22m": 0.098,
+   "promptguard2_86m": 0.187,
+   "sheltron": 0.113,
+   "piguard": 0.197,
+   "horizon_af3c52e6_as_published": 0.227,
+   "sheltron_as_published": 0.107,
+   "A_original_wordings": 0.09,
+   "A_no_hard_negatives": 0.088,
+   "A_no_json_yaml": 0.088,
+   "A_no_own_attacks": 0.088
+  }
+ },
+ "how_estimated": "From the time of each set in the logs, scaled to the real number of rows, with the warm-up counted once and one minute per detector for download and loading. The notebook's own estimate leaves out the first two sets and counts the warm-up of another set many times over (1.04 hours for 16 detectors). Made-up words give fewer tokens than real text, so the real run can take longer."
+}
