@@ -198,6 +198,32 @@ def test_prepared_rows_hold_no_label_and_keep_the_order_of_the_frozen_sets():
         assert [r["text"] for r in sets[s]] == [r["text"] for r in load_set(s)]
 
 
+# ---- CPU speed
+@pytest.mark.skipif(sys.platform != "win32", reason="the measurement is written for Windows")
+def test_cpu_speed_is_measured_on_made_up_text(tiny, monkeypatch):
+    import measure_cpu_speed as speed
+    monkeypatch.setenv("SCORE_LOCAL", json.dumps(tiny))
+    monkeypatch.setattr(speed, "BUSY", 2)  # other tests may be running
+    names, job = ["B_seed0", "horizon_af3c52e6"], dict(lengths=[4, 50, 170, 900, 16000], models="", weights={})
+    out, _ = speed.run(names, job, wait=0.2)
+    assert list(out) == names
+    for r in out.values():
+        assert 0 < r["median_ms"] <= r["p95_ms"] <= r["slowest_ms"] and r["texts"] == 5 and r["most_windows"] > 1
+        assert r["peak_memory_mb"] > r["memory_before_loading_mb"] > 50
+    monkeypatch.setattr(speed, "BUSY", -1)
+    with pytest.raises(SystemExit, match="Not started"):
+        speed.run(names, job, wait=0.2)
+
+
+@pytest.mark.skipif(not (REPO / "data/test_sets").exists(), reason="the frozen sets are not here")
+def test_speed_texts_have_the_lengths_of_the_real_outputs_and_none_of_their_text():
+    import measure_cpu_speed as speed
+    n, real = speed.lengths(), [r["text"] for r in load_set("adclean")]
+    assert len(n) == 200 and set(n) <= {len(t) for t in real}
+    mine = [r["text"] for r in core.made_up(dict(speed=n), seed=0)["speed"]]
+    assert [len(t) for t in mine] == n and not {t for t in mine if len(t) > 5} & set(real)
+
+
 # ---- the notebook
 def cells():
     return ["".join(c["source"]) for c in json.loads(NOTEBOOK.read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "code"]

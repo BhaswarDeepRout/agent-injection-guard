@@ -190,6 +190,18 @@ def test_unknown_or_repeated_rows_are_refused(exam, tmp_path):
             rf.build(folder, exam, VALIDATION, say=lambda *_: None)
 
 
+def test_cpu_speed_is_shown_and_must_belong_to_the_main_model(exam, tmp_path):
+    folder = scene(tmp_path, exam, [WEAK] * 3, WEAK, WEAK)
+    speed = dict(main_model="A", made_up_texts=dict(number=200, median=169.0, longest=27000), detectors={
+        n: dict(median_ms=m, p95_ms=10 * m, peak_memory_mb=1234.4) for n, m in (("A_seed0", 31.2), (rf.RIVAL, 47.9))})
+    r = rf.build(folder, exam, VALIDATION, say=lambda *_: None, speed=speed)
+    text = rf.markdown(json.loads(json.dumps(r)))
+    assert "| Model A | 31 | 312 | 1,234 |" in text and "| Horizon-Labs, `af3c52e6a9d8` | 48 | 479 | 1,234 |" in text
+    assert "Not measured." in rf.markdown(dict(r, cpu_speed=None))
+    with pytest.raises(rf.Refused, match="another model"):
+        rf.build(folder, exam, VALIDATION, say=lambda *_: None, speed=dict(speed, main_model="B"))
+
+
 def test_no_report_before_the_main_model_is_chosen(exam, tmp_path):
     with pytest.raises(rf.Refused, match="not been chosen"):
         rf.build(scene(tmp_path, exam, [WEAK] * 3, WEAK, WEAK), exam, dict(VALIDATION, selection=None), say=lambda *_: None)

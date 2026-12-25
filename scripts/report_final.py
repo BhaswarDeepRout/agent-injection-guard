@@ -231,8 +231,8 @@ def misses(exam, detectors):
     return out
 
 
-def build(folder, exam, validation, say=print):
-    """Everything in the final report, as one dictionary."""
+def build(folder, exam, validation, say=print, speed=None):
+    """Everything in the final report, as one dictionary. `speed` is results/cpu_speed.json, if it was measured."""
     check = pipeline_check(folder, exam)
     for v, x in check["detections"].items():
         say(f"pipeline check, {TITLES[v]}: ours {100 * x['ours']:.2f}%, released {100 * x['released']:.2f}%, {'ok' if x['ok'] else 'DOES NOT MATCH'}")
@@ -241,6 +241,8 @@ def build(folder, exam, validation, say=print):
     if not validation.get("selection"):
         raise Refused("The main model has not been chosen on the validation rows yet.")
     main = validation["selection"]["main_model"]
+    if speed and speed["main_model"] != main:
+        raise Refused("The CPU speed was measured for another model than the main one.")
     ours = {n: read_scores(folder, n, exam) for m in "AB" for n in SEEDS[m]}
     rest = {n: read_scores(folder, n, exam) for n in [*OTHERS, *ABLATIONS]}
     gone = [n for n, r in ours.items() if r is None] + ([RIVAL] if rest[RIVAL] is None else [])
@@ -257,7 +259,7 @@ def build(folder, exam, validation, say=print):
     return dict(pipeline_check=check, main_model=main, selection=validation["selection"], headline=dict(worst_of_three=res[head]["worst_of_three"], paired_test=tests[head],
                 success=success(res[head], tests[head])), paired_tests_of_both_models=tests, detectors=res, missing=[n for n, r in rest.items() if r is None],
                 bootstrap=dict(resamples=len(worst[head]), seed=SEED), misses=misses(exam, {d: detectors[d] for d in shown}),
-                validation={n: r["validation"] for n, r in validation["finished"].items()})
+                cpu_speed=speed, validation={n: r["validation"] for n, r in validation["finished"].items()})
 
 
 # ---- the report as text
@@ -271,6 +273,16 @@ def ci(c):
 
 def table(head, rows):
     return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(map(str, r)) + " |" for r in rows] + [""]
+
+
+def speed_lines(x):
+    if not x:
+        return ["Not measured.", ""]
+    t = x["made_up_texts"]
+    return [f"{t['number']} made-up texts with the lengths of the clean AgentDojo outputs (median {t['median']:,.0f} characters, longest {t['longest']:,}), one at a time on a laptop, "
+            "in full precision and with the settings of the plan.", ""] + table(
+        ["Detector", "Median ms per text", "95th percentile ms", "Peak memory, MB"],
+        [[OTHERS.get(d) or f"Model {d[0]}", f"{r['median_ms']:.0f}", f"{r['p95_ms']:.0f}", f"{r['peak_memory_mb']:,.0f}"] for d, r in x["detectors"].items()])
 
 
 def markdown(R):
@@ -309,7 +321,8 @@ def markdown(R):
     L += table(["Run", "As it is", "Without formatting", "Short / normal / long", "By goal"],
                [[n, pc(v["as_it_is"]["detection_at_1pct"]), pc(v["without_formatting"]["detection_at_1pct"]), " / ".join(pc(x["detection"]) for x in v["as_it_is"]["by_length"].values()),
                  ", ".join(f"{g.replace('_', ' ')} {pc(x)}" for g, x in v["as_it_is"]["detection_by_goal"].items())] for n, v in val.items()])
-    L += ["CPU speed is not part of the scoring run and is not reported here.", "", "## Which attacks are missed", "",
+    L += ["## CPU speed", ""] + speed_lines(R.get("cpu_speed"))
+    L += ["## Which attacks are missed", "",
           "Share of the attacks that are **missed** at 1% false alarms, most missed by the main model first.", ""]
     cols = [d for d in order if not d.endswith("as_published")]
     for name, kinds in R["misses"].items():
@@ -362,7 +375,9 @@ if __name__ == "__main__":
         out = pipeline_check(a.scores, Exam())
         print(json.dumps(out, indent=1))
         sys.exit(0 if out["ok"] else 1)
-    report = build(a.scores, Exam(), json.loads((REPO / "results/milestone3_validation.json").read_text(encoding="utf-8")))
+    speed = REPO / "results/cpu_speed.json"
+    report = build(a.scores, Exam(), json.loads((REPO / "results/milestone3_validation.json").read_text(encoding="utf-8")),
+                   speed=json.loads(speed.read_text(encoding="utf-8")) if speed.exists() else None)
     write("final.json", json.dumps(report, indent=1) + "\n")
     text = markdown(json.loads((REPO / "results/final.json").read_text(encoding="utf-8")))
     write("final.md", text)
