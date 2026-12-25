@@ -16,7 +16,7 @@ a = ap.parse_args()
 rows = []
 for s in ("train", "val"):
     with open(Path(__file__).resolve().parents[1] / f"data/train/{a.name}_{s}.jsonl", encoding="utf-8") as f:
-        rows += [json.loads(line) for line in f]
+        rows += [r for r in map(json.loads, f) if r["size"] != "value"]  # single values have no attacked copy
 rng = random.Random(a.seed)
 goals = sorted({r["goal"] for r in rows if r["label"]})
 used = set()

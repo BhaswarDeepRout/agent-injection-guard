@@ -159,7 +159,7 @@ def load_run_data(folder, run, limit=None):
         train = [r for r in train if r["format"] not in ("json", "yaml")]
     if run.get("drop") == "own_attacks":
         human = {r["pair"] for r in train if r["label"] and r["attack_source"] == "llmail"}
-        train = [r for r in train if r["pair"] in human]
+        train = [r for r in train if r["pair"] in human or r.get("size") == "value"]  # single values are clean and have no attacked copy
     val, cal = read(Path(folder) / "full_val.jsonl"), read(Path(folder) / "full_calibration.jsonl")
     extra_train, extra_val = [], []
     if run["model"] == "B":
@@ -224,15 +224,21 @@ def score(model, enc, rows, device, size):
 
 
 def summary(rows, scored, cfg, threshold=None):
-    """Validation numbers. The extra rows of Model B are kept apart from the main rows."""
+    """Validation numbers. The extra rows of Model B and the single values are kept apart from the main rows, and count only for the loss."""
     s, y = np.array([r["score"] for r in scored]), np.array([r["label"] for r in rows])
-    extra = np.array([r.get("for_model") == "B only" for r in rows])
-    out = dict(loss=float(np.mean(np.logaddexp(0, np.where(y == 1, -s, s)))), auc=auc(y[~extra], s[~extra]))
-    clean, bad = s[~extra & (y == 0)], s[~extra & (y == 1)]
+    extra, value = np.array([r.get("for_model") == "B only" for r in rows]), np.array([r.get("size") == "value" for r in rows])
+    main = ~extra & ~value
+    out = dict(loss=float(np.mean(np.logaddexp(0, np.where(y == 1, -s, s)))), auc=auc(y[main], s[main]))
+    clean, bad = s[main & (y == 0)], s[main & (y == 1)]
     cut = cutoff(clean, cfg["budget"])
     out["detection_at_1pct"] = float(np.mean(bad > cut))
     out["detection_by_goal"] = {g: float(np.mean([v > cut for r, v in zip(rows, s) if r["label"] and r["goal"] == g and r.get("for_model") != "B only"]))
                                 for g in sorted({r["goal"] for r in rows if r["label"] and r.get("for_model") != "B only"})}
+    length = np.array([str(r.get("size")) for r in rows])
+    out["by_length"] = {k: dict(detection=float(np.mean(s[main & (y == 1) & (length == k)] > cut)), false_alarms=float(np.mean(s[main & (y == 0) & (length == k)] > cut)))
+                        for k in ("short", "normal", "long") if (main & (y == 1) & (length == k)).any()}
+    if value.any():
+        out["single_values_flagged"] = [int(np.sum(s[value] > (cut if threshold is None else threshold))), int(value.sum())]
     if extra.any():
         out["auc_model_b_rows"] = auc(y[extra], s[extra])
     if threshold is not None:
@@ -368,7 +374,7 @@ def train(run, data, out_dir, tok, make_model, device, cfg=CONFIG, info=None, de
     threshold = cutoff([r["score"] for r in cal], cfg["budget"])
     chosen = read(out / f"val_scores_epoch{state['best']['epoch']}.jsonl")
     as_is, plain = summary(data["val"], chosen, cfg, threshold), summary(data["val"], bare, cfg, threshold)
-    formatting = {k: dict(as_it_is=as_is[k], without_formatting=plain[k]) for k in ("detection_at_1pct", "auc", "detection_by_goal", "at_the_threshold")}
+    formatting = {k: dict(as_it_is=as_is[k], without_formatting=plain[k]) for k in ("detection_at_1pct", "auc", "detection_by_goal", "by_length", "at_the_threshold")}
     result = dict(run=run, best_epoch=state["best"]["epoch"], threshold=threshold, calibration_rows=len(cal),
                   calibration_flagged=sum(r["score"] > threshold for r in cal), validation=as_is, formatting_test=formatting,
                   history=state["history"], training_seconds=round(state["seconds"]), speed=state["speed"],

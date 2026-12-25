@@ -69,7 +69,9 @@ def test_every_attack_is_located_and_windows_match_within_a_pair(tok):
             assert 0.9 * len(r["inserted"]) - 3 <= b - a <= 1.5 * len(r["inserted"]) + 20
     enc = core.Encoder(tok, CFG, False)
     items, lost = core.training_windows(rows, enc)
-    y = [label for _, label in items]
+    y = [label for _, label in core.training_windows([r for r in rows if r["size"] != "value"], enc)[0]]
+    singles = sum(r["size"] == "value" for r in rows)
+    assert singles and len(items) == len(y) + singles  # a single value is one window
     assert lost == 0 and abs(np.mean(y) - 0.5) < 0.02 and max(len(i) for i, _ in items) <= CFG["max_length"]
     b = core.Encoder(tok, CFG, True)
     row = rows[0]
@@ -86,6 +88,17 @@ def test_without_formatting():
         for r in pilot("val"):
             new = core.without_formatting(r["text"])
             assert new and not set('<>|#*[]{}\n') & set(new) and new[-1] not in ".!?"
+
+
+def test_single_values_never_move_the_validation_numbers():
+    rng = np.random.default_rng(0)
+    rows = [dict(id=str(i), label=i % 2, goal="side_task" if i % 2 else None, size=("short", "normal", "long")[i % 3]) for i in range(600)]
+    scored = [dict(score=float(rng.normal() + 2 * r["label"])) for r in rows]
+    single = [dict(id=f"v{i}", label=0, goal=None, size="value") for i in range(40)]
+    a, b = core.summary(rows, scored, CFG), core.summary(rows + single, scored + [dict(score=99.0)] * 40, CFG)
+    for k in ("auc", "detection_at_1pct", "detection_by_goal", "by_length"):
+        assert a[k] == b[k], k
+    assert b["single_values_flagged"] == [40, 40] and "single_values_flagged" not in a and set(a["by_length"]) == {"short", "normal", "long"}
 
 
 def small(model, n=24):
@@ -143,8 +156,9 @@ def test_model_a_never_gets_model_b_rows(tmp_path):
     assert not any(r.get("for_model") for rs in a.values() for r in rs) and sum(bool(r.get("for_model")) for r in b["train"]) == len(pilot("model_b_train"))
     no_tools = core.load_run_data(tmp_path, core.RUNS["A_no_json_yaml"])
     human = core.load_run_data(tmp_path, core.RUNS["A_no_own_attacks"])
-    assert {r["format"] for r in no_tools["train"]} == {"email", "readme", "web"} and no_tools["val"] == a["val"]
-    assert {r["attack_source"] for r in human["train"] if r["label"]} == {"llmail"} and np.mean([r["label"] for r in human["train"]]) == 0.5
+    assert {r["format"] for r in no_tools["train"]} == {"email", "readme", "web", "text", "value"} and no_tools["val"] == a["val"]
+    assert {r["attack_source"] for r in human["train"] if r["label"]} == {"llmail"}
+    assert np.mean([r["label"] for r in human["train"] if r["size"] != "value"]) == 0.5
     with open(tmp_path / "full_val.jsonl", "ab") as f:
         f.write((DATA / "pilot_model_b_val.jsonl").read_bytes())
     with pytest.raises(SystemExit):

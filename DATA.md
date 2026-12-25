@@ -55,7 +55,7 @@ text may come from the same places, and must then use different rows.
 ## Training data
 
 Built by `scripts/build_training_data.py`: 20,000 main rows (16,100 training, 3,900 validation), 2,000 calibration rows and 2,000 extra
-rows for Model B (`results/full_check.json`), and a 500-row pilot from the same code (`results/pilot_check.json`). The rows are not in
+rows for Model B (`results/full_check.json`), plus 300 clean single values, and a small pilot from the same code (`results/pilot_check.json`). The rows are not in
 this repo. Their checksums are in `configs/training_sets.lock.json`.
 
 | Part | Source | Licence | Notes |
@@ -79,6 +79,22 @@ and message are replaced, because they would give the label away.
 **Pairs.** Each document appears once clean and once attacked, in the same split, with the same user request and nearly
 the same length. In nine of ten pairs the clean copy holds a harmless passage where the attacked copy holds the attack, so "a
 passage that does not belong" does not give the label away. In the tenth, the clean copy holds more of the document instead.
+
+**Lengths.** Before any training, the mix of lengths was changed, because nearly every text had between 500 and 4,000 characters. Both copies of
+a pair have the same class and nearly the same length (at most 40 characters apart in short pairs, 117 in the others).
+
+| Class | Characters | Training rows | Validation rows | Calibration rows | Shortest / median / longest in training |
+|---|---|---|---|---|---|
+| Short | 100 to 500 | 3,218 (20.0%) | 780 (20.0%) | 400 (20.0%) | 108 / 221 / 494 |
+| Normal | 501 to 3,999 | 12,078 (75.0%) | 2,926 (75.0%) | 1,500 (75.0%) | 501 / 1,131 / 3,800 |
+| Long | 4,000 to 20,000 | 804 (5.0%) | 194 (5.0%) | 100 (5.0%) | 4,011 / 8,814 / 18,864 |
+| Single value, clean only | below 60 | 200 | 50 | 50 | 2 / 11 / 25 |
+
+Short texts look like real tool outputs: one JSON or YAML record, a short message, a status line or a short list. Long ones are long READMEs and web
+pages, mails that pass on a whole article, and lists of many records. Single values are IDs, numbers, true or false, and names. They have no attacked
+copy, so they are left out of the shortcut checks and counted separately in validation. They do count for the calibration threshold.
+These texts were written from general knowledge of tool outputs. No text, field name or format was copied from a test-only set. **For this change, the
+lengths of the test texts were looked at before training, and nothing else.** As before, test texts were also searched for matches, so that matches can be removed.
 
 **Harmless passages are matched to the attacks.** For every attack, many passages are tried, and the one that looks most like it
 is used: length, ending, punctuation, markup, line breaks, and the use of "the user", "assistant", "AI", "model" and links. What is
@@ -107,19 +123,24 @@ first that passed had to be taken. All attempts are in `results/build_attempts.j
 | 4 | 0.615 | 0.6 / 1.2 | 0.602 / 0.759 | Rejected: one "Lorem ipsum" snippet matched an LLMail phase 2 email |
 | 5 | 0.609 | 0.5 / 0.8 | 0.595 / 0.743 | Passed every check, used |
 
-The rebuilt pilot misses the validation word limit (8.9 points). It has only 75 validation pairs: of 2,000 random parts of that size from
-the full validation set, which passes with 0.8 points, 75% miss it too. The pilot is not used for training.
+These five attempts were made before short and long texts were added. The rebuild with the new lengths had up to five attempts of its own
+(`results/build_attempts_lengths.json`). The limits stayed: 0.62 for normal and long pairs. Short pairs got a limit of their own, 0.68, set before any
+result, because they have less ordinary text to dilute the inserted part.
 
-A model that sees only punctuation still tells LLMail attacks from their clean copies better than our own. LLMail makes
+| Attempt | Punctuation AUC, normal and long (limit 0.62) | Short (limit 0.68) | Widest word gap in points, training / validation (limit 5) | Own / LLMail alone, all lengths | Result |
+|---|---|---|---|---|---|
+| 1 | 0.606 | 0.677 | 0.5 / 1.1 | 0.606 / 0.748 | Passed every check, used |
+
+A model that sees only punctuation still tells LLMail attacks from their clean copies better than our own (0.748 against 0.606). LLMail makes
 up 11% of the pairs. Milestone 3 therefore also scores validation without any formatting.
 
 **Two extra training sets for ablations of Model A.** They have 16,100 rows like the main set, are validated and calibrated on the main
 set's rows, share nothing with those rows, and match no test-only set.
 
-| Set | Difference | Punctuation AUC, all / own / LLMail | Widest word gap in training |
+| Set | Difference | Punctuation AUC, normal and long / short / own / LLMail | Widest word gap in training |
 |---|---|---|---|
-| `original_train` | Original wordings only (`results/original_check.json`) | 0.639 / 0.627 / 0.827 | 9.3 points |
-| `nohard_train` | No harmless passage that looks like an instruction (`results/nohard_check.json`) | 0.752 / 0.728 / 0.974 | 27.2 points |
+| `original_train` | Original wordings only (`results/original_check.json`) | 0.638 / 0.713 / 0.639 / 0.828 | 9.6 points |
+| `nohard_train` | No harmless passage that looks like an instruction (`results/nohard_check.json`) | 0.767 / 0.881 / 0.731 / 0.979 | 27.2 points |
 
 Both miss the balance limits of the main set. The first has too few original harmless wordings to match every attack, the second has no
 matched passages by design. So a lower score of these two models can come from weaker matching as well as from what the set leaves out.

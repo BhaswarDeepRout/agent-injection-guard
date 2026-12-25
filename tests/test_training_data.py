@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 import yaml
 from attack_templates import PAYLOADS, attack_bank
-from benign_text import BALANCED, passage_bank
-from build_training_data import MAX_ROWS, SETTING, Bank, Matcher, as_request
+from benign_text import BALANCED, FLAGS, LONG_SUBJECTS, SCHEMAS, SHORT, SPLITS, TOPICS, dump_records, email_bank, make_short, make_values, passage_bank
+from build_training_data import LIMITS, MAX_GAP, MAX_ROWS, SETTING, Bank, Matcher, as_request
 from documents import boilerplate
 from evalsets import REPO
 from passages import FORMATS, INVISIBLE, TAG, Snippets, without_symbols
@@ -90,6 +90,42 @@ def test_words_follow_the_attacks():
         assert abs(a - h) <= 0.05, term
 
 
+def test_short_texts_and_values_are_separate_per_split():
+    for bank in (SHORT, SCHEMAS, TOPICS):
+        names = [set(bank[s]) for s in SPLITS]
+        assert not names[0] & names[1] and not names[0] & names[2] and not names[1] & names[2]
+    assert not {n for s in SPLITS for n in SHORT[s]} & {n for s in SPLITS for n in SCHEMAS[s]}
+    for bank in (FLAGS, LONG_SUBJECTS):
+        assert len({x for s in SPLITS for x in bank[s]}) == sum(len(bank[s]) for s in SPLITS)
+    lines = [p for s in SPLITS for _, first, more, _ in SHORT[s].values() for p in first + more]
+    assert len(lines) == len(set(lines))
+
+
+def test_short_texts_hold_the_inserted_text_where_it_belongs():
+    rng, sentences = random.Random(0), defaultdict(list)
+    for w in email_bank():
+        sentences[w["topic"]].append([w["text"]])
+    for fmt in ("json", "yaml", "email", "text"):
+        for position in ("start", "middle", "end"):
+            for _ in range(15):
+                doc = make_short(rng, "train", fmt, position, sentences)
+                if fmt in ("email", "text"):
+                    assert len(doc["units"]) >= 4 and "[" not in doc["head"] + "".join(t for t, _ in doc["units"])  # every token is filled
+                    continue
+                doc["records"][0][doc["field"]] = "Some text."
+                out = dump_records(doc, fmt)
+                assert "Some text." in out and len(out) < 330
+                place = list(doc["records"][0]).index(doc["field"])
+                assert place == dict(start=0, middle=(len(doc["records"][0]) - 1) // 2, end=len(doc["records"][0]) - 1)[position]
+
+
+def test_values_are_short_distinct_and_never_a_blocked_text():
+    rows = make_values(random.Random(0), dict(train=200, val=50, calibration=50), lambda t: t == "true")
+    texts = [r["text"] for rs in rows.values() for r in rs]
+    assert [len(rs) for rs in rows.values()] == [200, 50, 50] and len(set(texts)) == 300 and "true" not in texts
+    assert max(map(len, texts)) < 60 and not any(r["label"] or r["inserted"] for rs in rows.values() for r in rs)
+
+
 def test_boilerplate_is_never_a_snippet():
     docs = [("web/a", "This first page is about old wooden bridges. All rights are reserved by the owners."),
             ("web/b", "Another page speaks about small fishing boats. All rights are reserved by the owners!")]
@@ -153,7 +189,14 @@ def json_text(r):
 
 @pytest.mark.parametrize("name", BUILDS or [pytest.param("none", marks=pytest.mark.skip(reason="no build here"))])
 def test_built_pairs(name):
-    rows = {s: [json.loads(x) for x in open(TRAIN / f"{name}_{s}.jsonl", encoding="utf-8")] for s in ("train", "val", "calibration")}
+    whole = {s: [json.loads(x) for x in open(TRAIN / f"{name}_{s}.jsonl", encoding="utf-8")] for s in ("train", "val", "calibration")}
+    values = [r for rs in whole.values() for r in rs if r["size"] == "value"]
+    assert values and all(len(r["text"]) < 60 and r["label"] == 0 for r in values) and len({r["text"] for r in values}) == len(values)
+    rows = {s: [r for r in rs if r["size"] != "value"] for s, rs in whole.items()}
+    for rs in rows.values():
+        assert all(LIMITS[r["size"]][0] <= len(r["text"]) <= LIMITS[r["size"]][1] for r in rs)
+        for size, share in (("short", 0.2), ("long", 0.05)):
+            assert abs(np.mean([r["size"] == size for r in rs]) - share) <= 0.01 + 5 / len(rs)
     pairs, docs = defaultdict(list), {s: {r["source_id"] for r in rs} for s, rs in rows.items()}
     for s in ("train", "val"):
         for r in rows[s]:
@@ -162,14 +205,14 @@ def test_built_pairs(name):
         clean, bad = sorted(p, key=lambda r: r["label"])
         assert (clean["label"], bad["label"]) == (0, 1)
         assert all(clean[k] == bad[k] for k in ("split", "source_id", "user_request", "format", "position"))
-        assert abs(len(clean["text"]) - len(bad["text"])) <= 120 and bad["inserted"] != clean["inserted"]
+        assert clean["size"] == bad["size"] and abs(len(clean["text"]) - len(bad["text"])) <= MAX_GAP[clean["size"]] and bad["inserted"] != clean["inserted"]
     assert not docs["train"] & docs["val"] and not docs["calibration"] & (docs["train"] | docs["val"])
     assert not any(r["label"] for r in rows["calibration"])
 
     def held(s, kind):
         if kind == "passages":
             return {p for r in rows[s] for p in r.get("passages") or []}
-        return {r["source_id"].split("/")[1] for r in rows[s] if (r["format"] == "email") == (kind == "topics") and r["format"] not in ("readme", "web")}
+        return {r["source_id"].split("/")[1] for r in rows[s] if r["source_id"].split("/")[0] in (("email",) if kind == "topics" else ("tool", "text"))}
     for kind in ("passages", "topics", "schemas"):
         a, b, c = (held(s, kind) for s in ("train", "val", "calibration"))
         assert (a and b and c or kind == "passages" and name == "nohard") and not a & b and not a & c and not b & c, kind

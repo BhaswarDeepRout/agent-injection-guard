@@ -1,7 +1,8 @@
 """Freeze the training data: write checksums to configs/training_sets.lock.json and save a zip backup.
 
-usage: .venv/Scripts/python scripts/freeze_training_sets.py BACKUP_DIR      (a folder outside the repo)
-Only runs if every limit in results/full_check.json holds. Never overwrites a backup.
+usage: .venv/Scripts/python scripts/freeze_training_sets.py BACKUP_DIR NAME [--replace]     (a folder outside the repo)
+Only runs if every limit in results/full_check.json holds. Never overwrites a backup. --replace writes new checksums over the old ones,
+which stay in git and in the older backup.
 """
 import hashlib
 import json
@@ -27,8 +28,8 @@ if __name__ == "__main__":
         sys.exit("The backup must be outside the repo.")
     if not json.loads((REPO / "results/full_check.json").read_text(encoding="utf-8"))["all_limits_hold"]:
         sys.exit("The full set does not pass every limit.")
-    target = backup / "training_sets_2026-12-25.zip"
-    if target.exists() or LOCK.exists():
+    target = backup / f"{sys.argv[2]}.zip"
+    if target.exists() or LOCK.exists() and "--replace" not in sys.argv:
         sys.exit(f"{target} or {LOCK} exists. Not overwriting.")
     lock = {f: checksum(TRAIN / f) for f in FILES + INPUTS}
     backup.mkdir(parents=True, exist_ok=True)

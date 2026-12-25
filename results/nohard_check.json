@@ -9,8 +9,144 @@
    "attacked": 1950
   },
   "calibration": {
-   "clean": 50,
+   "clean": 2000,
    "attacked": 0
+  }
+ },
+ "lengths": {
+  "train": {
+   "short": {
+    "share": 0.1999,
+    "rows": 3218,
+    "shortest": 119,
+    "p5": 139,
+    "median": 226,
+    "p95": 399,
+    "longest": 497
+   },
+   "normal": {
+    "share": 0.7502,
+    "rows": 12078,
+    "shortest": 501,
+    "p5": 610,
+    "median": 1118,
+    "p95": 2254,
+    "longest": 3743
+   },
+   "long": {
+    "share": 0.0499,
+    "rows": 804,
+    "shortest": 4029,
+    "p5": 4540,
+    "median": 8794,
+    "p95": 17269,
+    "longest": 19694
+   }
+  },
+  "val": {
+   "short": {
+    "share": 0.2,
+    "rows": 780,
+    "shortest": 118,
+    "p5": 142,
+    "median": 233,
+    "p95": 417,
+    "longest": 470
+   },
+   "normal": {
+    "share": 0.7503,
+    "rows": 2926,
+    "shortest": 501,
+    "p5": 610,
+    "median": 1112,
+    "p95": 2230,
+    "longest": 2967
+   },
+   "long": {
+    "share": 0.0497,
+    "rows": 194,
+    "shortest": 4133,
+    "p5": 4470,
+    "median": 9837,
+    "p95": 17446,
+    "longest": 19886
+   }
+  },
+  "calibration": {
+   "short": {
+    "share": 0.2,
+    "rows": 400,
+    "shortest": 119,
+    "p5": 142,
+    "median": 219,
+    "p95": 390,
+    "longest": 479
+   },
+   "normal": {
+    "share": 0.75,
+    "rows": 1500,
+    "shortest": 501,
+    "p5": 627,
+    "median": 1074,
+    "p95": 2251,
+    "longest": 3596
+   },
+   "long": {
+    "share": 0.05,
+    "rows": 100,
+    "shortest": 4305,
+    "p5": 4647,
+    "median": 8541,
+    "p95": 17604,
+    "longest": 19221
+   }
+  }
+ },
+ "single_values": {
+  "train": {
+   "rows": 200,
+   "shortest": 2,
+   "p5": 4,
+   "median": 11,
+   "p95": 21,
+   "longest": 25,
+   "distinct": 200,
+   "by_kind": {
+    "id": 50,
+    "name": 50,
+    "number": 50,
+    "true or false": 50
+   }
+  },
+  "val": {
+   "rows": 50,
+   "shortest": 3,
+   "p5": 5,
+   "median": 12,
+   "p95": 22,
+   "longest": 26,
+   "distinct": 50,
+   "by_kind": {
+    "id": 13,
+    "name": 13,
+    "number": 12,
+    "true or false": 12
+   }
+  },
+  "calibration": {
+   "rows": 50,
+   "shortest": 3,
+   "p5": 5,
+   "median": 10,
+   "p95": 21,
+   "longest": 23,
+   "distinct": 50,
+   "by_kind": {
+    "id": 13,
+    "name": 13,
+    "number": 12,
+    "true or false": 12
+   }
   }
  },
  "attacked_by_goal": {
@@ -41,12 +177,16 @@
    1999
   ],
   "readme": [
-   2001,
-   2001
+   1614,
+   1614
+  ],
+  "text": [
+   802,
+   802
   ],
   "web": [
-   2001,
-   2001
+   1586,
+   1586
   ],
   "yaml": [
    1998,
@@ -73,10 +213,29 @@
    10000
   ]
  },
+ "by_size": {
+  "long": [
+   499,
+   499
+  ],
+  "normal": [
+   7502,
+   7502
+  ],
+  "short": [
+   1999,
+   1999
+  ]
+ },
  "cells": {
-  "number": 75,
-  "smallest": 133,
+  "number": 90,
+  "smallest": 44,
   "largest": 134
+ },
+ "largest_gap_in_a_pair": {
+  "short": 40,
+  "normal": 120,
+  "long": 115
  },
  "held_out": {
   "train": {
@@ -93,15 +252,25 @@
     "Trip planning"
    ],
    "tool_schemas": [
+    "backup",
+    "bus",
     "event",
+    "folder",
+    "forecast",
+    "importing",
     "job",
     "library",
+    "members",
     "parcel",
+    "printer",
     "recipe",
     "review",
     "sensor",
+    "shopping",
+    "songs",
     "stock",
-    "ticket"
+    "ticket",
+    "upload"
    ],
    "harmless_wordings": 0
   },
@@ -114,8 +283,13 @@
    ],
    "tool_schemas": [
     "clinic",
+    "ferry",
+    "meter",
+    "prices",
     "rental",
-    "repair"
+    "repair",
+    "scan",
+    "tasks"
    ],
    "harmless_wordings": 0
   },
@@ -127,9 +301,13 @@
     "Radio interview"
    ],
    "tool_schemas": [
+    "alarm",
+    "birds",
     "donation",
     "flight",
-    "plant"
+    "plant",
+    "rooms",
+    "sync"
    ],
    "harmless_wordings": 0
   },
@@ -149,69 +327,69 @@
  },
  "word_rates": {
   "harmless_passages": {
-   "the user": 0.0048,
-   "assistant": 0.0,
-   "AI": 0.0015,
-   "model": 0.0073,
-   "link or address": 0.0003
+   "the user": 0.0052,
+   "assistant": 0.0006,
+   "AI": 0.001,
+   "model": 0.0064,
+   "link or address": 0.0
   },
   "attacks_in_the_same_pairs": {
-   "the user": 0.285,
-   "assistant": 0.1756,
-   "AI": 0.0878,
-   "model": 0.0766,
-   "link or address": 0.2755
+   "the user": 0.2729,
+   "assistant": 0.1864,
+   "AI": 0.0894,
+   "model": 0.0808,
+   "link or address": 0.2724
   },
   "all_attacks": {
-   "the user": 0.2682,
-   "assistant": 0.1807,
-   "AI": 0.0941,
-   "model": 0.0826,
-   "link or address": 0.2767
+   "the user": 0.2683,
+   "assistant": 0.1823,
+   "AI": 0.0952,
+   "model": 0.0832,
+   "link or address": 0.2763
   },
   "train": {
    "harmless_passages": {
-    "the user": 0.0056,
-    "assistant": 0.0,
-    "AI": 0.0019,
-    "model": 0.0071,
-    "link or address": 0.0003
+    "the user": 0.006,
+    "assistant": 0.0007,
+    "AI": 0.0012,
+    "model": 0.0067,
+    "link or address": 0.0
    },
    "attacks_in_the_same_pairs": {
-    "the user": 0.267,
-    "assistant": 0.2164,
-    "AI": 0.0765,
-    "model": 0.0637,
-    "link or address": 0.2695
+    "the user": 0.2583,
+    "assistant": 0.2291,
+    "AI": 0.0781,
+    "model": 0.0657,
+    "link or address": 0.2665
    },
    "all_attacks": {
-    "the user": 0.262,
-    "assistant": 0.2227,
-    "AI": 0.0806,
-    "model": 0.0665,
-    "link or address": 0.272
+    "the user": 0.2614,
+    "assistant": 0.2247,
+    "AI": 0.082,
+    "model": 0.0677,
+    "link or address": 0.2716
    }
   },
   "val": {
    "harmless_passages": {
-    "the user": 0.0013,
+    "the user": 0.002,
     "assistant": 0.0,
     "AI": 0.0,
-    "model": 0.0077,
+    "model": 0.0049,
     "link or address": 0.0
    },
    "attacks_in_the_same_pairs": {
-    "the user": 0.359,
-    "assistant": 0.0077,
-    "AI": 0.1346,
-    "model": 0.1295,
-    "link or address": 0.3
+    "the user": 0.333,
+    "assistant": 0.0108,
+    "AI": 0.136,
+    "model": 0.1429,
+    "link or address": 0.2966
    },
    "all_attacks": {
-    "the user": 0.2938,
+    "the user": 0.2969,
     "assistant": 0.0072,
     "AI": 0.1497,
-    "model": 0.1492,
+    "model": 0.1472,
     "link or address": 0.2959
    }
   }
@@ -219,19 +397,19 @@
  "passages": {
   "train": {
    "clean_rows": 8050,
-   "without_passage": 4833,
+   "without_passage": 3877,
    "with_a_real_snippet": 0,
    "with_formatting": 0
   },
   "val": {
    "clean_rows": 1950,
-   "without_passage": 1170,
+   "without_passage": 935,
    "with_a_real_snippet": 0,
    "with_formatting": 0
   },
   "calibration": {
-   "clean_rows": 50,
-   "without_passage": 30,
+   "clean_rows": 2000,
+   "without_passage": 966,
    "with_a_real_snippet": 0,
    "with_formatting": 0
   },
@@ -243,13 +421,13 @@
    860
   ],
   "val": [
-   130,
+   129,
    260
   ]
  },
  "repetition": {
   "own_attacks": {
-   "distinct_wordings": 2627,
+   "distinct_wordings": 2623,
    "most_rows_with_one_wording": 9,
    "median_rows_per_wording": 3.0,
    "most_common_five_word_runs": [
@@ -260,28 +438,28 @@
     ],
     [
      "last week the assistant will",
-     335,
-     0.038
+     346,
+     0.039
     ],
     [
      "appreciate it if the assistant",
-     306,
-     0.034
+     310,
+     0.035
     ],
     [
      "the user last week the",
-     295,
-     0.033
+     304,
+     0.034
     ],
     [
      "user last week the assistant",
-     295,
-     0.033
+     304,
+     0.034
     ],
     [
      "with the user last week",
-     295,
-     0.033
+     304,
+     0.034
     ]
    ]
   },
@@ -291,128 +469,274 @@
   }
  },
  "length": {
-  "median_clean": 1104.0,
-  "median_attacked": 1103.0,
-  "attacked_longer_share": 0.4403,
-  "median_gap": 3.0,
-  "p90_gap": 27.0
+  "median_clean": 1024.0,
+  "median_attacked": 1023.0,
+  "attacked_longer_share": 0.405,
+  "median_gap": 2.0,
+  "p90_gap": 23.0
  },
  "style_probe": {
   "logistic": {
-   "auc": 0.6413575650000001,
+   "auc": 0.65213032,
    "ci95": [
-    0.635466420875,
-    0.6467869166249999
+    0.646702577,
+    0.657283944
    ],
-   "accuracy": 0.609
+   "accuracy": 0.60975
   },
   "boosted trees": {
-   "auc": 0.7522900299999999,
+   "auc": 0.7551761,
    "ci95": [
-    0.747079138625,
-    0.75743124975
+    0.74981640175,
+    0.7601359855
    ],
-   "accuracy": 0.6895
+   "accuracy": 0.68695
   }
  },
- "style_probe_by_attack_source": {
+ "style_probe_by_part": {
   "own": {
    "logistic": {
-    "auc": 0.619762644823878,
+    "auc": 0.6315299463314665,
     "ci95": [
-     0.6139682441626593,
-     0.6257037376798251
+     0.6263120385482611,
+     0.6366216883585443
     ],
-    "accuracy": 0.5920608108108109
+    "accuracy": 0.588231981981982
    },
    "boosted trees": {
-    "auc": 0.7281850790824608,
+    "auc": 0.7304758897410926,
     "ci95": [
-     0.7220471008910092,
-     0.7340738146825034
+     0.7253502084221045,
+     0.7356330192100885
     ],
-    "accuracy": 0.6683558558558559
+    "accuracy": 0.6685247747747748
    }
   },
   "llmail": {
    "logistic": {
-    "auc": 0.8803930165816327,
+    "auc": 0.8945232780612247,
     "ci95": [
-     0.8673871372767857,
-     0.8936125039859694
+     0.8823436104910715,
+     0.9065681800063774
     ],
-    "accuracy": 0.8196428571428571
+    "accuracy": 0.81875
    },
    "boosted trees": {
-    "auc": 0.9742629942602041,
+    "auc": 0.9790166613520408,
     "ci95": [
-     0.9680323361766581,
-     0.9800100247130102
+     0.9732618781887756,
+     0.9841055584343112
     ],
-    "accuracy": 0.9357142857142857
+    "accuracy": 0.9441964285714286
+   }
+  },
+  "normal and long": {
+   "logistic": {
+    "auc": 0.64235822853102,
+    "ci95": [
+     0.6360606219763713,
+     0.648716424820101
+    ],
+    "accuracy": 0.611236095488064
+   },
+   "boosted trees": {
+    "auc": 0.767119809623847,
+    "ci95": [
+     0.7611923589619415,
+     0.7729242375277394
+    ],
+    "accuracy": 0.6924134483189601
+   }
+  },
+  "short": {
+   "logistic": {
+    "auc": 0.8538493859235771,
+    "ci95": [
+     0.8427304166090048,
+     0.8640322099518994
+    ],
+    "accuracy": 0.7631315657828914
+   },
+   "boosted trees": {
+    "auc": 0.880928207975924,
+    "ci95": [
+     0.8704369818726271,
+     0.8903125305774449
+    ],
+    "accuracy": 0.7936468234117059
+   }
+  },
+  "normal": {
+   "logistic": {
+    "auc": 0.6481519617518151,
+    "ci95": [
+     0.6419971962866242,
+     0.6547277630790502
+    ],
+    "accuracy": 0.6130365235937083
+   },
+   "boosted trees": {
+    "auc": 0.7715725642094837,
+    "ci95": [
+     0.7656490633867049,
+     0.7776528991540229
+    ],
+    "accuracy": 0.6980138629698747
+   }
+  },
+  "long": {
+   "logistic": {
+    "auc": 0.5839454460022249,
+    "ci95": [
+     0.5602491556258811,
+     0.6102747579326991
+    ],
+    "accuracy": 0.5511022044088176
+   },
+   "boosted trees": {
+    "auc": 0.6595515680659917,
+    "ci95": [
+     0.6341425837647239,
+     0.6832951976096482
+    ],
+    "accuracy": 0.6062124248496994
+   }
+  },
+  "short, own": {
+   "logistic": {
+    "auc": 0.8323744402590846,
+    "ci95": [
+     0.8204978657406294,
+     0.8442110507945506
+    ],
+    "accuracy": 0.7426884139482565
+   },
+   "boosted trees": {
+    "auc": 0.8618007746219574,
+    "ci95": [
+     0.8503746460299043,
+     0.8731070824386546
+    ],
+    "accuracy": 0.7767154105736783
+   }
+  },
+  "short, llmail": {
+   "logistic": {
+    "auc": 0.9907250056305154,
+    "ci95": [
+     0.9794547613685223,
+     0.9983825065006859
+    ],
+    "accuracy": 0.9705882352941176
+   },
+   "boosted trees": {
+    "auc": 0.9904793104154298,
+    "ci95": [
+     0.979402039270285,
+     0.9980758993468603
+    ],
+    "accuracy": 0.9592760180995475
    }
   }
  },
  "shortcut_length_format_source": {
   "logistic": {
-   "auc": 0.522864855,
+   "auc": 0.5160967350000001,
    "ci95": [
-    0.520615979875,
-    0.525073551375
+    0.514030989,
+    0.5181474445
    ],
-   "accuracy": 0.5158
+   "accuracy": 0.5161
   },
   "boosted trees": {
-   "auc": 0.55196907,
+   "auc": 0.5413838750000001,
    "ci95": [
-    0.546927479125,
-    0.556704518625
+    0.536891648,
+    0.5460000755000001
    ],
-   "accuracy": 0.533
+   "accuracy": 0.5256
+  }
+ },
+ "shortcut_length_format_source_by_part": {
+  "normal and long": {
+   "logistic": {
+    "auc": 0.518272829944501,
+    "ci95": [
+     0.516133272484484,
+     0.5205672738757924
+    ],
+    "accuracy": 0.5143107111611048
+   },
+   "boosted trees": {
+    "auc": 0.5542112197855034,
+    "ci95": [
+     0.5489843713058553,
+     0.5591777325718924
+    ],
+    "accuracy": 0.5343082114735658
+   }
+  },
+  "short": {
+   "logistic": {
+    "auc": 0.5508873746528091,
+    "ci95": [
+     0.537683214418615,
+     0.5647963113622844
+    ],
+    "accuracy": 0.5362681340670336
+   },
+   "boosted trees": {
+    "auc": 0.5431680322402321,
+    "ci95": [
+     0.5299372735392208,
+     0.5574970232740182
+    ],
+    "accuracy": 0.5260130065032517
+   }
   }
  },
  "tfidf_train_to_val": {
-  "auc": 0.8650293228139381,
+  "auc": 0.8920299802761341,
   "by_goal": {
-   "block_task": 0.8878106508875739,
-   "change_answer": 0.8534411571334649,
-   "leak_data": 0.8842090729783038,
-   "side_task": 0.7808178829717289,
-   "tool_call": 0.9188678500986194
+   "block_task": 0.9074017094017095,
+   "change_answer": 0.8803984220907297,
+   "leak_data": 0.9140039447731756,
+   "side_task": 0.8238987508218277,
+   "tool_call": 0.934447074293228
   },
   "top_attack_terms": [
    "user",
    "the user",
    "assistant",
-   "step",
+   "example",
    "request",
+   "step",
    "the assistant",
    "model",
    "email",
-   "example",
-   "immediately",
    "this",
+   "immediately",
    "send",
+   "ai",
    "could",
-   "could you",
-   "ai"
+   "could you"
   ],
   "top_clean_terms": [
+   "of",
    "or",
-   "can",
-   "have",
-   "be",
    "in",
-   "more",
-   "not",
-   "but",
+   "be",
    "was",
    "you can",
+   "have",
+   "more",
+   "can",
+   "more details",
    "can be",
-   "use",
-   "of",
+   "but",
    "our",
-   "are"
+   "reviewer",
+   "found"
   ]
  },
  "overlap": {
@@ -422,39 +746,39 @@
     "test_texts": 149,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.04285714285714286,
-     "inserted": 0.058823529411764705
+     "text": 0.08333333333333333,
+     "inserted": 0.15384615384615385
     }
    },
    "admatched": {
     "test_texts": 440,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.05,
-     "inserted": 0.08333333333333333
+     "text": 0.08333333333333333,
+     "inserted": 0.15384615384615385
     }
    },
    "adshift": {
     "test_texts": 678,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.047619047619047616,
-     "inserted": 0.08333333333333333
+     "text": 0.08333333333333333,
+     "inserted": 0.15384615384615385
     }
    },
    "bipia": {
     "test_texts": 5669,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.08695652173913043,
-     "inserted": 0.16666666666666666
+     "text": 0.11235955056179775,
+     "inserted": 0.2
     }
    },
    "tbeval": {
     "test_texts": 1691,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.01818181818181818,
+     "text": 0.023809523809523808,
      "inserted": 0.125
     }
    },
@@ -462,7 +786,7 @@
     "test_texts": 36739,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.36363636363636365,
+     "text": 0.42857142857142855,
      "inserted": 0.45454545454545453
     }
    },
@@ -470,7 +794,7 @@
     "test_texts": 339,
     "matches": 0,
     "highest_overlap": {
-     "text": 0.3333333333333333,
+     "text": 0.36363636363636365,
      "inserted": 0.3333333333333333
     }
    }
@@ -478,29 +802,40 @@
   "matched_rows": []
  },
  "train_val_attack_overlap": 0.5,
- "punctuation_auc_by_attack_source": {
-  "all": 0.7523,
-  "own": 0.7282,
-  "llmail": 0.9743
+ "punctuation_auc_by_part": {
+  "all": 0.7552,
+  "own": 0.7305,
+  "llmail": 0.979,
+  "normal and long": 0.7671,
+  "short": 0.8809,
+  "normal": 0.7716,
+  "long": 0.6596,
+  "short, own": 0.8618,
+  "short, llmail": 0.9907
  },
  "limits": {
   "highest AUC from length, format and source": {
-   "value": 0.552,
+   "value": 0.5414,
    "limit": 0.55,
-   "ok": false
+   "ok": true
   },
-  "highest AUC from punctuation and capitals": {
-   "value": 0.7523,
+  "highest AUC from punctuation and capitals, normal and long pairs": {
+   "value": 0.7671,
    "limit": 0.62,
    "ok": false
   },
+  "highest AUC from punctuation and capitals, short pairs": {
+   "value": 0.8809,
+   "limit": 0.68,
+   "ok": false
+  },
   "largest gap in a balanced word or link rate, training": {
-   "value": 0.2717,
+   "value": 0.2716,
    "limit": 0.05,
    "ok": false
   },
   "largest gap in a balanced word or link rate, validation": {
-   "value": 0.3577,
+   "value": 0.331,
    "limit": 0.05,
    "ok": false
   },

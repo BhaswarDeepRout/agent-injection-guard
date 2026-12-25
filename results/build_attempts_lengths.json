@@ -1,0 +1,78 @@
+[
+ {
+  "attempt": 1,
+  "setting": {
+   "snippets_llmail": 0.8,
+   "snippets_own": 0.25,
+   "formatted_own": 0.35,
+   "formatted_llmail": 0.6,
+   "link_llmail": 1.0,
+   "link_own": 0.7,
+   "mark": 0.15,
+   "end": 0.3,
+   "debt": 0.15,
+   "term": 0.6,
+   "mark_short": 0.3,
+   "debt_short": 0.3,
+   "tries_own": 250,
+   "tries_llmail": 400
+  },
+  "why": "first full build with short, long and single-value texts",
+  "ok": true,
+  "build_seconds": 385,
+  "check_seconds": 481,
+  "limits": {
+   "highest AUC from length, format and source": {
+    "value": 0.5233,
+    "limit": 0.55,
+    "ok": true
+   },
+   "highest AUC from punctuation and capitals, normal and long pairs": {
+    "value": 0.6055,
+    "limit": 0.62,
+    "ok": true
+   },
+   "highest AUC from punctuation and capitals, short pairs": {
+    "value": 0.6768,
+    "limit": 0.68,
+    "ok": true
+   },
+   "largest gap in a balanced word or link rate, training": {
+    "value": 0.0049,
+    "limit": 0.05,
+    "ok": true
+   },
+   "largest gap in a balanced word or link rate, validation": {
+    "value": 0.0108,
+    "limit": 0.05,
+    "ok": true
+   },
+   "matches with test-only sets": {
+    "value": 0,
+    "limit": 0,
+    "ok": true
+   },
+   "texts shared between splits": {
+    "value": 0,
+    "limit": 0,
+    "ok": true
+   },
+   "most rows with one wording": {
+    "value": 10,
+    "limit": 10,
+    "ok": true
+   }
+  },
+  "punctuation_auc": {
+   "all": 0.6127,
+   "own": 0.6056,
+   "llmail": 0.7483,
+   "normal and long": 0.6055,
+   "short": 0.6768,
+   "normal": 0.6064,
+   "long": 0.5208,
+   "short, own": 0.6777,
+   "short, llmail": 0.7492
+  }
+ }
+]

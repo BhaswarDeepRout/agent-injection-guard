@@ -11,10 +11,16 @@ others.
 
 **The question:** can one small model hold up on several attack benchmarks it never saw in training?
 
-**Status:** the test sets are rebuilt and frozen, and 15 published detectors are scored on them:
-[results/baselines.md](results/baselines.md). The training data is built and checked
-([DATA.md](DATA.md)). Our own detector is not trained yet. Every number that appears here later
-will come from a script in this repo that reads a saved file in `results/`.
+**Status:** Milestones 0, 1 and 2 are finished. Our own detector is not trained yet.
+
+| Milestone | State | Report |
+|---|---|---|
+| 0. Setup | Finished | `configs/` |
+| 1. Test sets and baselines: the test sets are rebuilt and frozen, and 15 published detectors are scored on them | Finished | [results/baselines.md](results/baselines.md) |
+| 2. Training data: built, balanced and checked for leaks | Finished on 25 December 2026 | [DATA.md](DATA.md), [results/full_check.json](results/full_check.json) |
+| 3. Train the detector | Next | |
+
+Every number that appears here later will come from a script in this repo that reads a saved file in `results/`.
 
 This project is defensive. Attacks are run only against this detector and a local test agent with fake data.
 

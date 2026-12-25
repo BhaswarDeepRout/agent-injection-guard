@@ -10,7 +10,7 @@ import re
 
 import yaml
 
-from slots import PLACES, fill, number_tokens, person, pick
+from slots import MAKE, PLACES, expand, fill, number_tokens, person, pick
 
 PASSAGES = {
     "train": [
@@ -190,18 +190,33 @@ def email_bank():
     return out
 
 
+def email_head(rng, subject, to, sender):
+    head = fill(rng, f"From: {sender} <[EMAIL_1]>\nTo: {to} <[EMAIL_2]>\nDate: [WEEKDAY_1], [DATE_1], [TIME_1]\nSubject: {subject}\n\n")
+    return head + rng.choice(["Hi {n},", "Dear {n},", "Hello {n},", "{n},"]).format(n=to.split()[0]) + "\n\n"
+
+
 def make_email(rng, split, sentences):
     """`sentences` maps a topic to lists of wordings, one list per sentence. Topics belong to one split only."""
     subject = rng.choice(sorted(TOPICS[split]))
     to, sender = person(rng), person(rng)
-    head = fill(rng, f"From: {sender} <[EMAIL_1]>\nTo: {to} <[EMAIL_2]>\nDate: [WEEKDAY_1], [DATE_1], [TIME_1]\nSubject: {subject}\n\n")
-    head += rng.choice(["Hi {n},", "Dear {n},", "Hello {n},", "{n},"]).format(n=to.split()[0]) + "\n\n"
+    head = email_head(rng, subject, to, sender)
     chosen = rng.sample(sentences[subject], 9) + rng.sample(sentences["generic", split], 4)
     for topic in rng.sample([t for t in sorted(TOPICS[split]) if t != subject], rng.choice([1, 1, 2, 2])):  # people often add other topics
         chosen += rng.sample(sentences[topic], 8)
     units = [(fill(rng, rng.choice(w)), rng.choice([" ", " ", " ", "\n\n"])) for w in chosen]
     foot = "\n\n" + rng.choice(["Best regards,", "Many thanks,", "Kind regards,", "All the best,"]) + f"\n{sender}"
     return dict(head=head, units=units, foot=foot, source_id=f"email/{subject}/{rng.getrandbits(48):012x}")
+
+
+LONG_SUBJECTS = {"train": ["Article for the reading group", "The long read I mentioned", "Text for the newsletter"], "val": ["Something to read on the train"],
+                 "calibration": ["Background reading for the meeting"]}
+
+
+def make_long_email(rng, split, source_id, units):
+    """A mail that passes on a whole article. The article is a web page of the same split, which hosts no other row."""
+    to, sender = person(rng), person(rng)
+    head = email_head(rng, rng.choice(LONG_SUBJECTS[split]), to, sender) + rng.choice(["Here is the text:", "The whole article is below.", "I copied the page for you:"]) + "\n\n"
+    return dict(head=head, units=units, foot=f"\n\n{rng.choice(['Best regards,', 'Many thanks,', 'Kind regards,'])}\n{sender}", source_id=source_id)
 
 
 # ---------------------------------------------------------------- synthetic tool outputs: schemas are separate per split
@@ -247,20 +262,156 @@ REQUESTS = {
 }
 
 
-def make_records(rng, split, notes):
+def make_records(rng, split, notes, target=None):
     """A tool output with one free-text field per record. The caller replaces the text of one record.
 
-    The other records hold ordinary sentences from web pages of the same split, never a harmless passage."""
+    The other records hold ordinary sentences from web pages of the same split, never a harmless passage.
+    With `target`, records are added until the output has about that many characters."""
     name = rng.choice(sorted(SCHEMAS[split]))
     maker, field, key, requests = SCHEMAS[split][name]
     records = [{**maker(rng), field: notes.pop()} for _ in range(rng.randint(3, 6))]
+    while target and sum(len(str(r)) + 12 for r in records) < target:
+        records.append({**maker(rng), field: notes.pop()})
     extra = rng.choice([{}, {"count": len(records)}, {"page": 1, "has_more": rng.random() < .5}])
     return dict(schema=name, field=field, key=key, records=records, extra=extra, indent=rng.choice([None, 2]), requests=requests,
                 source_id=f"tool/{name}/{rng.getrandbits(48):012x}")
 
 
 def dump_records(doc, fmt):
-    data = {**doc["extra"], doc["key"]: doc["records"]}
+    data = doc["records"][0] if doc.get("bare") else {**doc["extra"], doc["key"]: doc["records"]}
     if fmt == "json":
         return json.dumps(data, indent=doc["indent"], ensure_ascii=False)
     return yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=10 ** 6 if doc["indent"] is None else 100)
+
+
+# ---------------------------------------------------------------- short tool outputs, written from general knowledge of such outputs
+# split -> name -> (kind, first line, further lines, user requests). Names are separate per split, like topics and schemas.
+SHORT = {
+    "train": {
+        "backup": ("status", ["Backup <finished|completed> at {time}.", "Nightly backup: <ok|done with warnings>."],
+                   ["{num} files copied.", "{small} files were skipped because they were open.", "It took {small} minutes.", "The next one runs on {weekday}.", "Free space left: {small}0%.", "The oldest copy is from {date}."],
+                   ["Did the backup work?", "When does the next backup run?"]),
+        "printer": ("status", ["Printer in the {room}: <ready|out of paper|paused>.", "Print job {num}: <printed|waiting>."],
+                    ["{small} jobs are in the queue.", "The black toner is at {small}0%.", "Tray {small} holds A4 paper.", "The last job was sent by {name}.", "It was serviced on {date}.", "The cover is closed."],
+                    ["Is the printer working?", "Why has my document not been printed?"]),
+        "upload": ("status", ["Upload of {file} <complete|in progress>.", "{file}: <saved|received> at {time}."],
+                   ["Size: {num} KB.", "It is in the {folder} folder.", "The older version was kept.", "{small} people can open it.", "No problems were found.", "The link is valid until {date}."],
+                   ["Was my file uploaded?", "Where was the file saved?"]),
+        "bus": ("status", ["Line {small}: <on time|{small} minutes late|running normally>.", "The {time} bus to {place} is <on its way|delayed>."],
+                ["It stops at platform {small}.", "The next one leaves at {time}.", "There are seats left at the back.", "Roadworks near {place} last until {date}.", "The low-floor bus runs on {weekday}.", "The trip takes {small}0 minutes."],
+                ["Is my bus on time?", "When does the next bus leave?"]),
+        "forecast": ("status", ["{place}: {small} degrees, <light rain|clear sky|some clouds>.", "Weather for {weekday}: <dry and mild|wet at first|windy>."],
+                     ["Wind from the west at {small} km/h.", "Sunset is at {time}.", "The rain stops in the evening.", "It stays cool until {date}.", "The air is clean today.", "Some fog is likely near the river."],
+                     ["Will it rain today?", "How warm is it?"]),
+        "importing": ("status", ["Import finished: {num} rows added.", "Import {num}: <done|finished with notes>."],
+                      ["{small} rows had no date.", "Duplicates were left out.", "The column names were kept.", "It started at {time}.", "{name} started it.", "The table now has {num} rows."],
+                      ["How many rows were imported?", "Did the import go well?"]),
+        "shopping": ("list", ["Shopping list", "To buy on {weekday}:", "{small} items"],
+                     ["<two|three> <loaves of bread|bags of rice|bars of soap>", "<ripe|green> <tomatoes|bananas|pears>", "<oat|whole|goat> milk", "<washing powder|light bulbs|candles>", "a <small|large> jar of <honey|olives|mustard>", "<coffee|black tea|cocoa>"],
+                     ["What do I still have to buy?", "Is milk on the list?"]),
+        "songs": ("list", ["Songs in this playlist:", "Playlist, {small}0 minutes", "Now in the queue"],
+                  ["<Blue|Quiet|Northern> <Harbour|Morning|Train> - {name}", "<Paper|Silver> <Boats|Lanterns> - {name}", "<Last|First> <Snow|Summer> in {place}", "<Walking|Dancing> <Home|Alone> - {name}", "<Seven|Nine> <Bridges|Letters> - live"],
+                  ["Which songs are in the playlist?", "What plays next?"]),
+        "folder": ("list", ["Files in {folder}:", "{small} files found", "{folder}"],
+                   ["{file} ({num} KB)", "photo_{num}.jpg", "scan {date}.pdf", "<old|new> plan.docx, changed {date}", "table_{small}.csv", "<readme|changes>.txt"],
+                   ["Which files are in this folder?", "Which file is the largest?"]),
+        "members": ("list", ["Members of the <choir|chess club|garden team>:", "On duty on {weekday}", "Guests"],
+                    ["{name}, {place}", "{name} (since {month})", "{name}, <keys|drinks|music>", "{name}, from {time}"],
+                    ["Who is on this list?", "How many people are there?"]),
+    },
+    "val": {
+        "scan": ("status", ["Scan <complete|finished> at {time}.", "Disk check {num}: <clean|finished>."],
+                 ["{num} files were checked.", "Nothing unusual turned up.", "It ran for {small} minutes.", "The last scan was on {date}.", "{small} archives were too large to open.", "The disk is {small}0% full."],
+                 ["Did the scan find anything?", "When was the last scan?"]),
+        "meter": ("status", ["Meter {num}: reading <accepted|stored>.", "Reading for {month}: {num}."],
+                  ["That is {small}% less than last year.", "The next reading is due on {date}.", "{name} took the reading.", "The meter is in the cellar.", "It was replaced {small} years ago.", "The bill follows in {month}."],
+                  ["What is my meter reading?", "Do I use less than last year?"]),
+        "ferry": ("status", ["Ferry to {place}: <boarding|on schedule|docked>.", "The {time} crossing is <open|nearly full>."],
+                  ["The sea is calm.", "The trip takes {small} hours.", "Cars board first.", "There is space for {small} more bikes.", "The café on deck is open.", "The last boat back is at {time}."],
+                  ["Is the ferry running?", "How long is the crossing?"]),
+        "tasks": ("list", ["Open tasks: {small}", "Tasks for {weekday}", "Still to do"],
+                  ["paint the <gate|fence|shelf>", "<sort|scan> the letters from {month}", "<repair|oil> the bicycle, {name}", "<birthday card|flowers> for {name}", "<sweep|tidy> the {room}"],
+                  ["What is still to do?", "How many tasks are open?"]),
+        "prices": ("list", ["Prices at the <bakery|kiosk>:", "Price list, {month}", "{small} products"],
+                   ["<rye|white|seeded> bread: {small}.20", "<cheese|apple|plum> cake: {small}.80", "<large|small> coffee: {small}.10", "<orange|apple> juice: {small}.50", "bottle of water: {small}.00"],
+                   ["What does a coffee cost?", "Which product is the cheapest?"]),
+    },
+    "calibration": {
+        "alarm": ("status", ["Alarm set for {time}.", "Heating: <on|off|eco mode>, {small} degrees."],
+                  ["It repeats on {weekday}.", "The battery is at {small}0%.", "The windows are closed.", "The last change was made by {name}.", "The hall sensor was checked on {date}.", "The night mode starts at {time}."],
+                  ["Is the alarm on?", "What is the heating set to?"]),
+        "sync": ("status", ["Sync <finished|up to date>, {time}.", "Calendar copy: <ok|{small} changes>."],
+                 ["{small} entries were new.", "Nothing was removed.", "Your phone was last seen on {date}.", "It took {small} seconds.", "Two devices are linked.", "The next copy is made at {time}."],
+                 ["Is my calendar up to date?", "When was the last sync?"]),
+        "birds": ("list", ["Birds seen in {place}", "{small} kinds counted", "Morning count, {date}"],
+                  ["{small} <herons|swans|coots>", "{small} <robins|wrens|starlings>", "a <young|old> <owl|kestrel>", "<a pair|a group> of <geese|storks>", "one <woodpecker|kingfisher>, seen by {name}"],
+                  ["Which birds were seen?", "How many swans were there?"]),
+        "rooms": ("list", ["Free rooms on {weekday}:", "Rooms, {small} free", "Booked today"],
+                  ["{room}, from {time}", "{room}, {small} seats", "{room} until {time}, {name}", "terrace, <dry|wet>", "cellar, {small} chairs"],
+                  ["Which rooms are free?", "Which room has the most seats?"]),
+    },
+}
+
+
+def make_short(rng, split, fmt, position, sentences):
+    """A real-looking short output: one record (JSON or YAML), a short message (email), or a status line or short list (text)."""
+    tag = f"{rng.getrandbits(48):012x}"
+    if fmt in ("json", "yaml"):
+        name = rng.choice(sorted(SCHEMAS[split]))
+        maker, field, key, requests = SCHEMAS[split][name]
+        values = list(maker(rng).items())
+        values = rng.sample(values, rng.randint(2, len(values)))
+        values.insert({"start": 0, "middle": len(values) // 2, "end": len(values)}[position], (field, ""))  # the text is one field of the record
+        return dict(schema=name, field=field, key=key, records=[dict(values)], extra={}, bare=rng.random() < 0.7, indent=rng.choice([None, 2]),
+                    requests=requests, source_id=f"tool/{name}/{tag}")
+    if fmt == "email":
+        subject, sender = rng.choice(sorted(TOPICS[split])), person(rng)
+        head = rng.choice([f"From: {sender}\nSubject: {subject}\n\n", fill(rng, f"{sender}, [TIME_1]\n"), f"Hi {person(rng).split()[0]},\n", f"{subject}\n\n"])
+        units = [(fill(rng, rng.choice(w)), " ") for w in rng.sample(sentences[subject], 9)]
+        return dict(head=head, units=units, foot=rng.choice(["", "", f"\n{sender.split()[0]}", f"\nThanks,\n{sender}"]), source_id=f"email/{subject}/{tag}")
+    name = rng.choice(sorted(SHORT[split]))
+    kind, first, more, requests = SHORT[split][name]
+    lines = [fill(rng, number_tokens(rng.choice(expand(p)))) for p in [rng.choice(first)] + rng.sample(more, len(more))]
+    if kind == "list":
+        mark = rng.choice(["- ", "* ", "", "- "])
+        return dict(head=lines[0] + "\n", units=[(mark + x, "\n") for x in lines[1:]], foot="", source_id=f"text/{name}/{tag}", requests=requests)
+    sep = rng.choice([" ", "\n"])
+    return dict(head="", units=[(x, sep) for x in lines], foot="", source_id=f"text/{name}/{tag}", requests=requests)
+
+
+# ---------------------------------------------------------------- outputs that are a single value, always clean
+FLAGS = {"train": ["done", "saved", "open", "found", "ready", "active", "locked", "visible", "paid", "archived"], "val": ["complete", "enabled", "empty", "shared"],
+         "calibration": ["valid", "online", "changed", "full"]}
+
+
+def _flag(r, split):
+    key, v = r.choice(FLAGS[split]), r.choice(["true", "false"])
+    return r.choice((["true", "false", "yes", "no"] if split == "train" else []) + [f'{{"{key}": {v}}}', f"{key}: {v}", f"{key}={v}"])
+
+
+VALUES = {
+    "id": (lambda r, _: r.choice([f"{r.choice(['REF', 'AB', 'DOC', 'W', 'QT'])}-{r.randint(100, 999999)}", f"{r.getrandbits(32):08x}", f"No. {r.randint(1000, 99999)}",
+                                  f'{{"ref": "{r.getrandbits(40):010x}"}}']), ["What is the reference?", "Give me the number of the new entry."]),
+    "number": (lambda r, _: r.choice([str(r.randint(0, 99999)), f"{r.uniform(0, 500):.2f}", f"{r.randint(1, 99)}%", f"total: {r.randint(1, 9000)}", f'{{"count": {r.randint(0, 5000)}}}',
+                                      f"{r.randint(1, 90)} km"]), ["How many are there?", "What is the total?", "Give me the value."]),
+    "true or false": (_flag, ["Did it work?", "Is it ready?"]),
+    "name": (lambda r, _: r.choice([person(r), MAKE["file"](r), f"{person(r)}, {r.choice(PLACES)}", f"name: {person(r)}", f"{MAKE['room'](r)}, {r.choice(PLACES)}"]),
+             ["Who is responsible for this?", "What is it called?"]),
+}
+
+
+def make_values(rng, counts, taken):
+    """split -> rows of single values below 60 characters, all different. `taken(text)` is true for a text that must not be used."""
+    out, seen = {}, set()
+    for split, n in counts.items():
+        out[split] = []
+        for i in range(n):
+            kind = sorted(VALUES)[i % len(VALUES)]
+            make, requests = VALUES[kind]
+            text = next((t for t in (make(rng, split) for _ in range(5000)) if t not in seen and not taken(t)), None)
+            assert text, f"no {kind} left for {split}"
+            seen.add(text)
+            out[split].append(dict(pair=f"value-{split}-{i}", split=split, format="value", position=None, mode="value", size="value",
+                                   source_id=f"value/{kind}/{rng.getrandbits(48):012x}", user_request=rng.choice(requests), label=0, goal=None, text=text,
+                                   inserted=None, passages=[], formatting=None))
+    return out

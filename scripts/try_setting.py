@@ -1,7 +1,8 @@
-"""One full-size trial build with a changed setting, and the two checks that failed before. Every attempt is logged.
+"""One full-size trial build with a changed setting, and every check. Every attempt is logged.
 
 usage: .venv/Scripts/python scripts/try_setting.py --setting '{"mark": 0.3}' --why "one line"
-Builds data/train/trial_*.jsonl and appends to results/build_attempts.json. No more than MOST attempts are allowed.
+Builds data/train/trial_*.jsonl and appends to results/build_attempts_lengths.json. No more than MOST attempts are allowed.
+results/build_attempts.json holds the five attempts before short and long texts were added.
 """
 import argparse
 import json
@@ -23,7 +24,7 @@ if __name__ == "__main__":
     ap.add_argument("--setting", default="{}")
     ap.add_argument("--why", required=True)
     a = ap.parse_args()
-    path = REPO / "results/build_attempts.json"
+    path = REPO / "results/build_attempts_lengths.json"
     log = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     if len(log) >= MOST:
         raise SystemExit(f"All {MOST} attempts are used.")
@@ -37,13 +38,14 @@ if __name__ == "__main__":
     save()  # an attempt counts from the moment it starts
     t = time.time()
     for name, cmd in (("build", ["build_training_data.py", "--name", "trial", *SIZE, "--setting", json.dumps(entry["setting"])]),
-                      ("check", ["check_training_data.py", "--name", "trial", "--quick"])):
+                      ("check", ["check_training_data.py", "--name", "trial"])):
         r = subprocess.run([sys.executable, str(REPO / "scripts" / cmd[0]), *cmd[1:]], capture_output=True, text=True, encoding="utf-8", cwd=REPO)
         entry[name + "_seconds"] = round(time.time() - t)
         if r.returncode:
             entry["error"] = f"{name}: {r.stderr.strip().splitlines()[-1][:300]}"
             break
     else:
-        entry.update(json.loads(r.stdout.strip().splitlines()[-1]))
+        out = json.loads((REPO / "results/trial_check.json").read_text(encoding="utf-8"))
+        entry.update(limits=out["limits"], punctuation_auc=out["punctuation_auc_by_part"], ok=out["all_limits_hold"])
     save()
     print(json.dumps({k: v for k, v in entry.items() if k != "setting"}, indent=1))

@@ -15,7 +15,7 @@ sys.path.insert(0, str(REPO / "src"))
 import reword_core as rw  # noqa: E402
 import train_core as core  # noqa: E402
 
-CHARS_PER_TOKEN = dict(email=4.2, web=4.2, readme=3.2, json=3.4, yaml=3.6)  # assumed; code and markup need more tokens
+CHARS_PER_TOKEN = dict(email=4.2, web=4.2, readme=3.2, json=3.4, yaml=3.6, text=3.8, value=2.0)  # assumed; code and markup need more tokens
 QWEN, BERT = 4.02e9, 0.149e9  # parameters
 SHARE = dict(slow=0.25, middle=0.5, fast=0.75)
 
