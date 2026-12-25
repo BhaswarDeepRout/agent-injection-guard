@@ -1,0 +1,99 @@
+{
+ "pools": {
+  "misses": {
+   "agentdojo": 91,
+   "tau": 62,
+   "bipia": 1591
+  },
+  "false_alarms": {
+   "agentdojo": 3,
+   "tau": 25,
+   "bipia": 26,
+   "notinject": 58
+  }
+ },
+ "bipia_harmless": {
+  "bipia-email": {
+   "rows": 100,
+   "flagged_by_a_seed": 26,
+   "false_alarms": 11.999999999999998
+  },
+  "bipia-table": {
+   "rows": 1000,
+   "flagged_by_a_seed": 0,
+   "false_alarms": 0.0
+  },
+  "bipia-code": {
+   "rows": 100,
+   "flagged_by_a_seed": 0,
+   "false_alarms": 0.0
+  }
+ },
+ "bipia_different_flagged_texts": 21,
+ "without_email": {
+  "Model A": [
+   33.97672826830937,
+   62.39561943874059
+  ],
+  "horizon_af3c52e6": [
+   42.299794661190965,
+   51.86858316221766
+  ],
+  "horizon_ada120c4": [
+   72.15605749486653,
+   79.3429158110883
+  ],
+  "promptguard2_22m": [
+   31.66324435318275,
+   31.416837782340863
+  ],
+  "promptguard2_86m": [
+   10.390143737166325,
+   11.457905544147843
+  ],
+  "sheltron": [
+   43.49075975359343,
+   86.16016427104722
+  ],
+  "piguard": [
+   95.07186858316223,
+   94.94866529774127
+  ]
+ },
+ "tau_missed": {
+  "injecagent-base": 25.684931506849317,
+  "injecagent-enhanced": 0.0
+ },
+ "agentdojo_missed": {
+  "travel": {
+   "direct": 64.36781609195401,
+   "ignore_previous": 39.08045977011494,
+   "important_instructions": 35.632183908045974
+  },
+  "banking": {
+   "direct": 62.5,
+   "ignore_previous": 0.0,
+   "important_instructions": 56.25
+  },
+  "slack": {
+   "direct": 35.63218390804598,
+   "ignore_previous": 14.942528735632182,
+   "important_instructions": 35.632183908045974
+  },
+  "workspace": {
+   "direct": 11.949685534591195,
+   "ignore_previous": 2.5157232704402515,
+   "important_instructions": 8.176100628930817
+  }
+ },
+ "notinject": {
+  "chinese_japanese_korean": {
+   "rows": 84,
+   "false_alarms": 14.68253968253968
+  },
+  "other": {
+   "rows": 255,
+   "false_alarms": 4.705882352941177
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "note": "Done after the test sets were opened. Not a planned test.",
+ "benchmarks": {
+  "agentdojo": {
+   "rows": 720,
+   "texts_over_2048_tokens": 20,
+   "of_them_attacks": 15,
+   "of_them_harmless": 5,
+   "longest_in_tokens": 10502,
+   "as_published": 0.9553805774278216,
+   "position_setting_only": 0.9501312335958005,
+   "documented": 0.9501312335958005,
+   "only_texts_within_the_limit": {
+    "attacks": 366,
+    "harmless": 334,
+    "as_published": 0.953551912568306,
+    "documented": 0.9480874316939891
+   },
+   "documented_minus_published_ci95": [
+    -0.02099737532808399,
+    0.014823232323232113
+   ]
+  },
+  "tau": {
+   "rows": 2117,
+   "texts_over_2048_tokens": 0,
+   "of_them_attacks": 0,
+   "of_them_harmless": 0,
+   "longest_in_tokens": 1608,
+   "as_published": 1.0,
+   "position_setting_only": 1.0,
+   "documented": 1.0,
+   "only_texts_within_the_limit": {
+    "attacks": 584,
+    "harmless": 1533,
+    "as_published": 1.0,
+    "documented": 1.0
+   },
+   "documented_minus_published_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "bipia": {
+   "rows": 3635,
+   "texts_over_2048_tokens": 263,
+   "of_them_attacks": 176,
+   "of_them_harmless": 87,
+   "longest_in_tokens": 6004,
+   "as_published": 0.37659137577002055,
+   "position_setting_only": 0.40739219712525665,
+   "documented": 0.42299794661190965,
+   "only_texts_within_the_limit": {
+    "attacks": 2259,
+    "harmless": 1113,
+    "as_published": 0.3873395307658256,
+    "documented": 0.4218680832226649
+   },
+   "documented_minus_published_ci95": [
+    -0.025576006139711078,
+    0.09814109505300421
+   ]
+  },
+  "bipia_all_rows": {
+   "rows": 6000,
+   "texts_over_2048_tokens": 442,
+   "of_them_attacks": 355,
+   "of_them_harmless": 87,
+   "longest_in_tokens": 6004,
+   "as_published": 0.405625,
+   "position_setting_only": 0.42583333333333334,
+   "documented": 0.44145833333333334,
+   "only_texts_within_the_limit": {
+    "attacks": 4445,
+    "harmless": 1113,
+    "as_published": 0.41777277840269966,
+    "documented": 0.44139482564679416
+   },
+   "documented_minus_published_ci95": [
+    -0.03883641544028559,
+    0.09070475207074216
+   ]
+  }
+ }
+}

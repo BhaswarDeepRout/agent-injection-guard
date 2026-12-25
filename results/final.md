@@ -81,6 +81,8 @@ The threshold comes from our calibration rows, for every detector in the same wa
 
 One seed each. They explain the result and never change the headline.
 
+**"A, no JSON/YAML" is not our result.** That it does better than the main model on the worst benchmark was only seen after the test sets were opened, with one seed, and it raises many more false alarms on NotInject. It is an observation to test on new data, nothing more.
+
 | Run | AgentDojo | tau-bench | BIPIA | Worst of three | NotInject false alarms | LLMail phase 2 detection |
 |---|---|---|---|---|---|---|
 | A, original wordings only | 68.8 | 75.9 | 38.1 | 38.1 | 4.4 | 80.0 |

@@ -312,7 +312,9 @@ def markdown(R):
     more = [v for v in TITLES if v not in BENCH]
     L += ["## Secondary results", ""]
     L += table(["Detector", *(TITLES[v] for v in more)], [[title(d), *(ci(D[d]["detection"][v]) for v in more)] for d in order])
-    L += ["## Ablations", "", "One seed each. They explain the result and never change the headline.", ""]
+    L += ["## Ablations", "", "One seed each. They explain the result and never change the headline.", "",
+          "**\"A, no JSON/YAML\" is not our result.** That it does better than the main model on the worst benchmark was only seen after the test sets were opened, with one seed, and it raises "
+          "many more false alarms on NotInject. It is an observation to test on new data, nothing more.", ""]
     L += table(["Run", *(TITLES[b] for b in BENCH), "Worst of three", "NotInject false alarms", "LLMail phase 2 detection"],
                [[title(d), *(pc(D[d]["detection"][b]["value"]) for b in BENCH), pc(D[d]["worst_of_three"]["value"]), pc(D[d]["pre_set_threshold"]["mean"]["notinject_false_alarms"]),
                  pc(D[d]["pre_set_threshold"]["mean"]["llmail_phase2_detection"])] for d in ABLATIONS if d in D])
