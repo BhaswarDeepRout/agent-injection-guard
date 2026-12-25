@@ -1,0 +1,37 @@
+{
+ "full_train": {
+  "rows": 16300,
+  "with_email_address": 134,
+  "with_phone_number": 50
+ },
+ "full_val": {
+  "rows": 3950,
+  "with_email_address": 47,
+  "with_phone_number": 1
+ },
+ "full_calibration": {
+  "rows": 2050,
+  "with_email_address": 8,
+  "with_phone_number": 0
+ },
+ "full_model_b_train": {
+  "rows": 1600,
+  "with_email_address": 10,
+  "with_phone_number": 4
+ },
+ "full_model_b_val": {
+  "rows": 400,
+  "with_email_address": 6,
+  "with_phone_number": 0
+ },
+ "original_train": {
+  "rows": 16300,
+  "with_email_address": 127,
+  "with_phone_number": 43
+ },
+ "nohard_train": {
+  "rows": 16300,
+  "with_email_address": 128,
+  "with_phone_number": 55
+ }
+}

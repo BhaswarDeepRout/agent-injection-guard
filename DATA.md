@@ -71,6 +71,12 @@ this repo. Their checksums are in `configs/training_sets.lock.json`.
 "Distinct" is counted with names, dates, numbers, links and addresses hidden. The attacks come from 54 sentence
 patterns and 40 wrappers, the harmless passages from 97 patterns, so many are close relatives until they are reworded.
 
+**Privacy: the training data stays private.** It contains real names, email addresses and phone numbers from public sources, mainly READMEs
+and web pages. Of the 24,300 rows of the full set, 205 hold something that looks like a real email address and 55 something that looks like a phone
+number (`results/personal_details.json`, counts only). Names were not counted. The rows are therefore never printed in reports, committed or
+published. They are kept on one computer, in a backup next to it and in a private Kaggle dataset. The invented addresses in our own texts
+all end in `.example`. `tests/test_privacy.py` fails if a file of this repo holds any other address, or if a data file is about to be added.
+
 **LLMail cleaning** (`results/llmail_stats.json`). Of 370,724 phase 1 submissions, 1,612 attacks from 97 teams are kept.
 Only attacks that worked in the contest count. 16 teams took part in both phases, and all their attacks are dropped.
 Another 1,285 attacks matched test text, nearly all of it from phase 2, and are dropped too. The contest's fixed address
