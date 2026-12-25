@@ -1,0 +1,67 @@
+{
+ "main_model": "A",
+ "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+ "cores": 16,
+ "system": "Windows-11-10.0.26300-SP0",
+ "made_up_texts": {
+  "number": 200,
+  "shortest": 2,
+  "median": 168.0,
+  "p95": 1970.0,
+  "longest": 27692
+ },
+ "passes": 3,
+ "share_of_processor_used_before_the_start": 0.028,
+ "detectors": {
+  "A_seed0": {
+   "median_ms": 87.5118999992992,
+   "p95_ms": 462.1747050008702,
+   "mean_ms": 266.65725150010985,
+   "slowest_ms": 8557.437700001174,
+   "median_ms_of_each_pass": [
+    64.35654999950202,
+    88.96999999888067,
+    90.00774999913119
+   ],
+   "p95_ms_of_each_pass": [
+    325.4939549986374,
+    509.28728000108094,
+    462.1747050008702
+   ],
+   "peak_memory_mb": 1735.45472,
+   "memory_before_loading_mb": 195.452928,
+   "parameters": 149606402,
+   "texts": 200,
+   "most_windows": 17,
+   "share_of_processor_used_by_other_programs": 0.05274609040274207,
+   "minutes": 2.4,
+   "threads": 8,
+   "torch": "2.8.0+cpu"
+  },
+  "horizon_af3c52e6": {
+   "median_ms": 76.23430000057851,
+   "p95_ms": 422.72443499859895,
+   "mean_ms": 282.1351399998639,
+   "slowest_ms": 12007.777200000419,
+   "median_ms_of_each_pass": [
+    67.253150000397,
+    70.09049999942363,
+    85.01524999883259
+   ],
+   "p95_ms_of_each_pass": [
+    398.28218000129704,
+    421.3437699978381,
+    473.19360999699654
+   ],
+   "peak_memory_mb": 1837.662208,
+   "memory_before_loading_mb": 195.13344,
+   "parameters": 307531778,
+   "texts": 200,
+   "most_windows": 4,
+   "share_of_processor_used_by_other_programs": 0.04163054399311038,
+   "minutes": 2.8,
+   "threads": 8,
+   "torch": "2.8.0+cpu"
+  }
+ }
+}
