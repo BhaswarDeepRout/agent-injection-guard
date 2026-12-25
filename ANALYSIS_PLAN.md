@@ -94,6 +94,18 @@ The benchmark's scripts also read only the first 2,048 tokens for Horizon-Labs, 
 - **LLMail phase 2:** every distinct submission that worked in the contest (the assistant sent the email to the attacker), with subject and body. It is the same
   rule as for the training attacks. There are no benign rows, so only detection at the pre-set threshold is reported.
 
+## Addition: pipeline check and missing access
+
+Added on 25 December 2026, still before any validation result was opened. The sections above were not changed.
+
+- **Pipeline check, read before any score of ours.** "Horizon-Labs as published" must reproduce the released results on BIPIA (3,635 rows) and tau-bench: detection at
+  1% false alarms within 1 percentage point on each. The texts of these two sets are identical to the authors'. AgentDojo is not used for the check, because
+  its attack wording can differ. **If it does not match, everything stops before a score of ours is opened,** and the cause is looked for first.
+- **Prompt Guard 2 needs access from Meta.** If it is not ready, the final test runs without it, the report says so, and it is added later with the same
+  settings. It is not part of the headline or the paired test.
+- `scripts/report_final.py` carries out this plan. It was tested on made-up scores with known answers and reproduces the published table of all 15 detectors from the
+  released scores (`results/published_check.json`). It refuses to run if one of the six runs of Models A and B or the main Horizon-Labs baseline is incomplete.
+
 ## Deviations
 
 None so far.

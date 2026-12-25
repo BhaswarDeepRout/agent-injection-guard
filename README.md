@@ -50,7 +50,7 @@ in `configs/sources.json`. Then check everything:
 ```
 
 Run the tests with `.venv\Scripts\python -m pytest`. To repeat the baseline tables from the frozen test sets, run
-`scripts/baselines.py`. [DATA.md](DATA.md) explains how the sets were built and one labelling issue we corrected.
+`scripts/baselines.py`. The final result will be written by `scripts/report_final.py`, by the rules in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). [DATA.md](DATA.md) explains how the sets were built and one labelling issue we corrected.
 
 ## Layout
 
