@@ -42,6 +42,10 @@ Rebuilt BIPIA rows are therefore not redistributed here. Any row quoted in a wri
 | answerdotai/ModernBERT-base | `8949b909ec900327062f0ebf497f51aef5e6f0c8` | Apache-2.0 (card) | Starting weights |
 | Horizon-Labs/prompt-injection-guard-base | `af3c52e6a9d8bccc8e8c3ed4ba9d7fa084a47e33` | Apache-2.0 (card, current revision) | Baseline, revision behind the published scores |
 | Horizon-Labs/prompt-injection-guard-base | `ada120c45cc8b32ef3e692b84f9cb3810bb3ed89` | Apache-2.0 (card) | Baseline, current release |
+| meta-llama/Llama-Prompt-Guard-2-22M | `11614a155199674a0a95e6602d6ab0417b790ed0` | Llama 4 Community License (card), must be accepted | Baseline |
+| meta-llama/Llama-Prompt-Guard-2-86M | `a8ded8e697ce7c355e395a0df51f94adb4a2fd27` | Llama 4 Community License (card), must be accepted | Baseline |
+| sheltron-ai/prompt-guard-68m | `5505d7217794c5509d680d0be81b016f2b7398f4` | CC BY-NC 4.0 (card), noncommercial research only | Baseline |
+| leolee99/PIGuard (weights) | `dd78b24e330193a22d2293ac66922dd4f982f563` | MIT (card) | Baseline. Never a starting point. Its remote code, 29 lines, was read: a DeBERTa-v3 classifier with a plain linear layer on the first token. The notebook refuses any other version of that file |
 
 The benchmark's general benign corpus is drawn from these sources. They are listed because our own benign training
 text may come from the same places, and must then use different rows.
@@ -235,6 +239,17 @@ published table is therefore reproduced with the labels stored in the released s
 |---|---|
 | Main comparison and missed-attack breakdown | Corrected |
 | Reproducing the published table | Released |
+
+## Rescoring the baselines
+
+Horizon-Labs and Sheltron store their position setting in the format of transformers 5. Transformers 4.57, which the benchmark paper names, silently uses
+10,000 in place of 160,000 for the local attention layers. With tiny random models of both designs, the default loading differed from transformers 5.17, and
+restoring the setting gave the same output to within rounding. So the published scores of these two detectors, including the 37.7%, were probably made with a wrong setting. How much that changes them
+is not known yet. The final scoring uses the documented settings and repeats the published way once for comparison (`ANALYSIS_PLAN.md`). `tests/test_score_core.py`
+checks that this second way gives the same scores as the benchmark's own scripts.
+
+The rows for the final scoring are prepared by `scripts/make_score_inputs.py`. They hold no labels, so nothing on Kaggle can see a result. Checksums are in
+`configs/score_inputs.lock.json`. LLMail phase 2 is cut to the 2,935 distinct submissions that worked in the contest, and NotInject has 339 rows.
 
 ## Frozen test sets
 

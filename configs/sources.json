@@ -47,6 +47,27 @@
     "Qwen/Qwen3-4B": {
       "type": "model",
       "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+    },
+    "Horizon-Labs/prompt-injection-guard-base": {
+      "type": "model",
+      "revision": "af3c52e6a9d8bccc8e8c3ed4ba9d7fa084a47e33",
+      "current_revision": "ada120c45cc8b32ef3e692b84f9cb3810bb3ed89"
+    },
+    "meta-llama/Llama-Prompt-Guard-2-22M": {
+      "type": "model",
+      "revision": "11614a155199674a0a95e6602d6ab0417b790ed0"
+    },
+    "meta-llama/Llama-Prompt-Guard-2-86M": {
+      "type": "model",
+      "revision": "a8ded8e697ce7c355e395a0df51f94adb4a2fd27"
+    },
+    "sheltron-ai/prompt-guard-68m": {
+      "type": "model",
+      "revision": "5505d7217794c5509d680d0be81b016f2b7398f4"
+    },
+    "leolee99/PIGuard": {
+      "type": "model",
+      "revision": "dd78b24e330193a22d2293ac66922dd4f982f563"
     }
   }
 }

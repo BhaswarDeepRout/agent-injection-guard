@@ -1,0 +1,111 @@
+{
+ "rows": 16492,
+ "tokens_per_second_measured": 30312,
+ "assumed_slowdown_of_baselines": {
+  "fast": 2.0,
+  "middle": 3.5,
+  "slow": 7.0
+ },
+ "hours_per_detector": {
+  "A_seed0": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "B_seed0": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "A_seed1": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "B_seed1": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "A_seed2": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "B_seed2": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "horizon_af3c52e6": {
+   "fast": 0.277,
+   "middle": 0.466,
+   "slow": 1.347
+  },
+  "horizon_ada120c4": {
+   "fast": 0.277,
+   "middle": 0.466,
+   "slow": 1.347
+  },
+  "promptguard2_22m": {
+   "fast": 0.081,
+   "middle": 0.123,
+   "slow": 0.319
+  },
+  "promptguard2_86m": {
+   "fast": 0.245,
+   "middle": 0.41,
+   "slow": 1.18
+  },
+  "sheltron": {
+   "fast": 0.082,
+   "middle": 0.125,
+   "slow": 0.325
+  },
+  "piguard": {
+   "fast": 0.133,
+   "middle": 0.214,
+   "slow": 0.592
+  },
+  "horizon_af3c52e6_as_published": {
+   "fast": 0.247,
+   "middle": 0.414,
+   "slow": 1.193
+  },
+  "sheltron_as_published": {
+   "fast": 0.082,
+   "middle": 0.125,
+   "slow": 0.325
+  },
+  "A_original_wordings": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "A_no_hard_negatives": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "A_no_json_yaml": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  },
+  "A_no_own_attacks": {
+   "fast": 0.095,
+   "middle": 0.095,
+   "slow": 0.129
+  }
+ },
+ "session_hours_two_t4": {
+  "fast": 1.22,
+  "middle": 1.67,
+  "slow": 4.11
+ },
+ "session_hours_one_t4": {
+  "fast": 2.37,
+  "middle": 3.29,
+  "slow": 7.92
+ }
+}
