@@ -1,4 +1,9 @@
-# Agent Injection Guard
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-agent-injection-guard-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-agent-injection-guard-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-agent-injection-guard-dark.svg">
+  <img src="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-agent-injection-guard-light.svg" width="100%" alt="Agent Injection Guard: Can one small model catch instructions hidden in what an AI agent reads, on attack benchmarks it never saw in training?">
+</picture>
 
 AI agents read emails, web pages and tool results. An attacker can hide instructions in that text and hijack the
 agent (indirect prompt injection). Many small open detectors exist, but each does well on some attacks and badly on
