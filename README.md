@@ -11,10 +11,22 @@ others.
 
 **The question:** can one small model hold up on several attack benchmarks it never saw in training?
 
-**Status:** Milestones 0 to 3 are finished. Our detector is trained, and the main model is chosen: Model A, which reads only the
-content. On validation rows from the training sources it detects 81.7% of the attacks at 1% false alarms, averaged over three
-seeds. Model B, which also reads the user's request, detects 68.4%. This says nothing yet about the unseen benchmarks. They
-have not been scored with our models.
+**The answer so far: no, not our model.** It did not reach the success level set in advance. On its worst benchmark, BIPIA, it finds
+34.0% of the attacks at 1% false alarms. The baseline it had to beat finds 42.3% there. The difference is -8.3 points (95% interval
+-15.8 to +2.8).
+
+Detection in % at 1% false alarms. Our model is averaged over three seeds and saw none of these benchmarks in training:
+
+| Detector | AgentDojo | tau-bench | BIPIA | Worst of three |
+|---|---|---|---|---|
+| Our Model A | 74.7 | 87.2 | 34.0 | 34.0 |
+| Horizon-Labs, `af3c52e6a9d8` (the baseline to beat) | 95.0 | 100.0 | 42.3 | 42.3 |
+| Horizon-Labs, `ada120c45cc8` (newer version) | 92.4 | 100.0 | 72.2 | 72.2 |
+
+All detectors, every seed, the results at a pre-set threshold and the attacks that are missed most are in [results/final.md](results/final.md).
+The rules were fixed in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) before any result was opened, and the test sets were scored once.
+
+**Status:** Milestones 0 to 4 are finished.
 
 | Milestone | State | Report |
 |---|---|---|
@@ -22,9 +34,9 @@ have not been scored with our models.
 | 1. Test sets and baselines: the test sets are rebuilt and frozen, and 15 published detectors are scored on them | Finished | [results/baselines.md](results/baselines.md) |
 | 2. Training data: built, balanced and checked for leaks | Finished on 25 December 2026 | [DATA.md](DATA.md), [results/full_check.json](results/full_check.json) |
 | 3. Train the detector: two models with three seeds each and four ablations | Finished on 25 December 2026 | [results/milestone3_validation.md](results/milestone3_validation.md), [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
-| 4. Score our models and the baselines once on the test sets | Tested with made-up rows, real run not started | [results/milestone4_test_run.json](results/milestone4_test_run.json), [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) |
+| 4. Score our models and the baselines once on the test sets | Finished on 25 December 2026 | [results/final.md](results/final.md), [results/milestone4_test_run.json](results/milestone4_test_run.json) |
 
-Every number that appears here later will come from a script in this repo that reads a saved file in `results/`.
+Every number here comes from a script in this repo that reads a saved file in `results/`.
 
 This project is defensive. Attacks are run only against this detector and a local test agent with fake data.
 
@@ -54,7 +66,7 @@ in `configs/sources.json`. Then check everything:
 ```
 
 Run the tests with `.venv\Scripts\python -m pytest`. To repeat the baseline tables from the frozen test sets, run
-`scripts/baselines.py`. The final result will be written by `scripts/report_final.py`, by the rules in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). [DATA.md](DATA.md) explains how the sets were built and one labelling issue we corrected.
+`scripts/baselines.py`. The final result is written by `scripts/report_final.py`, by the rules in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). [DATA.md](DATA.md) explains how the sets were built and one labelling issue we corrected.
 
 ## Layout
 
